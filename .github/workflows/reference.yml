@@ -31,5 +31,5 @@ jobs:
         env:
           # Immutable reference baseline includes the Accept fix in NLstn/go-odata#979.
           # Pinning allows coordinated server/suite fixes to pass before either merges.
-          GO_ODATA_REF: f9da800cd35a6a6eeeadd0949e7134fddd71a673
+          GO_ODATA_REF: 99fd7df6c3b77135d48b4c39352305db8824dd81
         run: ./scripts/run-reference.sh -verbose
