@@ -28,6 +28,6 @@ jobs:
 
       - name: Run compliance suite against go-odata reference server
         env:
-          # Pin the go-odata commit that implements the 4.02 behavior exercised here.
-          GO_ODATA_REF: 7f1f4237f5dad37bdcd9ea5fae3a25bc09a88285
+          # Pin the reference with OData 4.02 and exact Int64 writes.
+          GO_ODATA_REF: 9786dda07ebbb0550041abe543f636b0fc4be881
         run: ./scripts/run-reference.sh -verbose

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"mime"
 	"net/http"
+	"strings"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
 )
@@ -183,6 +184,48 @@ func registerHeaderAcceptTests(suite *framework.TestSuite) {
 				return err
 			}
 			return ctx.AssertStatusCode(resp, http.StatusNotAcceptable)
+		},
+	)
+
+	suite.AddTest(
+		"Accept exact exclusions override wildcards",
+		"RFC 9110 section 12.5.1: exact q=0 ranges are not overridden by positive wildcards",
+		func(ctx *framework.TestContext) error {
+			productPath, err := firstEntityPath(ctx, "Products")
+			if err != nil {
+				return err
+			}
+			for _, tc := range []struct {
+				accept          string
+				wantApplication bool
+			}{
+				{"application/json;q=0, application/atom+xml;q=0, application/*;q=1", true},
+				{"*/*;q=1, application/*;q=0, application/json;q=0, application/atom+xml;q=0", false},
+			} {
+				accept := tc.accept
+				resp, err := ctx.GET(productPath, framework.Header{Key: "Accept", Value: accept})
+				if err != nil {
+					return fmt.Errorf("Accept %q: %w", accept, err)
+				}
+				if resp.StatusCode == http.StatusNotAcceptable {
+					continue
+				}
+				if err := ctx.AssertStatusCode(resp, http.StatusOK); err != nil {
+					return fmt.Errorf("Accept %q: %w", accept, err)
+				}
+				// Other supported representations can still match the wildcard.
+				mediaType, _, err := mime.ParseMediaType(resp.Headers.Get("Content-Type"))
+				if err != nil {
+					return fmt.Errorf("Accept %q: invalid Content-Type: %w", accept, err)
+				}
+				if mediaType == "application/json" || mediaType == "application/atom+xml" {
+					return fmt.Errorf("Accept %q: returned explicitly excluded representation %s", accept, mediaType)
+				}
+				if strings.HasPrefix(mediaType, "application/") != tc.wantApplication {
+					return fmt.Errorf("Accept %q: returned representation outside the allowed range: %s", accept, mediaType)
+				}
+			}
+			return nil
 		},
 	)
 

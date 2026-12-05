@@ -22,7 +22,8 @@ can all be measured the same way.
   `$format`, `$index`, `$skiptoken`, parameter aliases
 - CRUD, upsert, deep insert, batch (`multipart/mixed` and JSON batch)
 - Relationships, navigation, `$ref`, type casting, derived types
-- HTTP headers, content negotiation, conditional requests, ETags
+- HTTP headers, content negotiation (including explicit exclusions over wildcards),
+  conditional requests, ETags
 - Error response shape and consistency
 - Functions & actions (incl. overloading), async processing
 - Vocabulary annotations: Core, Capabilities, Aggregation, Validation

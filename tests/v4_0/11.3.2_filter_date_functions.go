@@ -10,7 +10,8 @@ import (
 //
 // Each test verifies the function's actual semantics: the filtered result set is
 // compared against an oracle computed in Go from a full fetch (see
-// assertProductFilter), not merely checked for HTTP 200.
+// assertProductFilter), not merely checked for HTTP 200. DateTimeOffset
+// components are evaluated in the offset carried by the value, not in UTC.
 func FilterDateFunctions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.2 Date and Time Functions in $filter",
@@ -42,11 +43,11 @@ func FilterDateFunctions() *framework.TestSuite {
 			})
 		})
 
-	suite.AddTest("test_hour_function", "hour() extracts the hour (UTC)",
+	suite.AddTest("test_hour_function", "hour() extracts the hour in the DateTimeOffset value's offset",
 		func(ctx *framework.TestContext) error {
 			return assertProductFilter(ctx, "hour(CreatedAt) lt 12", func(p map[string]interface{}) bool {
 				t, ok := productTime(p, "CreatedAt")
-				return ok && t.UTC().Hour() < 12
+				return ok && t.Hour() < 12
 			})
 		})
 
@@ -78,7 +79,7 @@ func FilterDateFunctions() *framework.TestSuite {
 		func(ctx *framework.TestContext) error {
 			return assertProductFilter(ctx, "date(CreatedAt) eq 2024-01-15", func(p map[string]interface{}) bool {
 				t, ok := productTime(p, "CreatedAt")
-				return ok && t.UTC().Format("2006-01-02") == "2024-01-15"
+				return ok && t.Format("2006-01-02") == "2024-01-15"
 			})
 		})
 
@@ -86,7 +87,7 @@ func FilterDateFunctions() *framework.TestSuite {
 		func(ctx *framework.TestContext) error {
 			return assertProductFilter(ctx, "time(CreatedAt) lt 12:00:00", func(p map[string]interface{}) bool {
 				t, ok := productTime(p, "CreatedAt")
-				return ok && t.UTC().Hour() < 12
+				return ok && t.Format("15:04:05") < "12:00:00"
 			})
 		})
 
