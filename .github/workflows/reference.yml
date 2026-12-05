@@ -29,7 +29,7 @@ jobs:
 
       - name: Run compliance suite against go-odata reference server
         env:
-          # Immutable reference baseline includes the Accept fix in NLstn/go-odata#979.
+          # Immutable reference baseline includes the exact Edm.Int64 fix.
           # Pinning allows coordinated server/suite fixes to pass before either merges.
-          GO_ODATA_REF: 99fd7df6c3b77135d48b4c39352305db8824dd81
+          GO_ODATA_REF: f7d9563df79f2eb2a39342cf11a62c9b408e1314
         run: ./scripts/run-reference.sh -verbose

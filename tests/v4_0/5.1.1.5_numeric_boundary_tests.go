@@ -28,7 +28,7 @@ func NumericBoundaryTests() *framework.TestSuite {
 		framework.Require(framework.CapIndexByKey, "MediaItems"),
 		framework.Require(framework.CapDelete, "MediaItems"),
 	}
-	roundtripInt64Boundary := func(ctx *framework.TestContext, name string, value int64) (testErr error) {
+	roundtripInt64Boundary := func(ctx *framework.TestContext, name string, value int64, verifyUpdates bool) (testErr error) {
 		payload := map[string]interface{}{
 			"Name":        name,
 			"ContentType": "application/octet-stream",
@@ -68,21 +68,59 @@ func NumericBoundaryTests() *framework.TestSuite {
 		if created.Size == nil || *created.Size != value {
 			return fmt.Errorf("POST with Edm.Int64 %d returned a different Size: %s", value, resp.Body)
 		}
-		fetchedResp, err := ctx.GET(path)
+		verifyStored := func(want int64) error {
+			fetchedResp, err := ctx.GET(path)
+			if err != nil {
+				return err
+			}
+			if fetchedResp.StatusCode != 200 {
+				return fmt.Errorf("GET created MediaItem: want 200, got %d", fetchedResp.StatusCode)
+			}
+			var fetched mediaResponse
+			if err := ctx.GetJSON(fetchedResp, &fetched); err != nil {
+				return fmt.Errorf("decode fetched MediaItem: %w", err)
+			}
+			if fetched.Size == nil || *fetched.Size != want {
+				return fmt.Errorf("stored Edm.Int64 differs from %d: %s", want, fetchedResp.Body)
+			}
+			return nil
+		}
+		if err := verifyStored(value); err != nil || !verifyUpdates {
+			return err
+		}
+
+		patch, err := ctx.PATCH(path, map[string]interface{}{"Size": int64(1<<53 + 1)})
 		if err != nil {
 			return err
 		}
-		if fetchedResp.StatusCode != 200 {
-			return fmt.Errorf("GET created MediaItem: want 200, got %d", fetchedResp.StatusCode)
+		if patch.StatusCode != 204 {
+			return fmt.Errorf("PATCH exact Int64: want 204, got %d: %s", patch.StatusCode, patch.Body)
 		}
-		var fetched mediaResponse
-		if err := ctx.GetJSON(fetchedResp, &fetched); err != nil {
-			return fmt.Errorf("decode fetched MediaItem: %w", err)
+		if err := verifyStored(1<<53 + 1); err != nil {
+			return fmt.Errorf("after PATCH: %w", err)
 		}
-		if fetched.Size == nil || *fetched.Size != value {
-			return fmt.Errorf("stored Edm.Int64 differs from %d: %s", value, fetchedResp.Body)
+		payload["Size"] = int64(math.MinInt64)
+		replace, err := ctx.PUT(path, payload)
+		if err != nil {
+			return err
 		}
-		return nil
+		if replace.StatusCode != 204 {
+			return fmt.Errorf("PUT exact Int64: want 204, got %d: %s", replace.StatusCode, replace.Body)
+		}
+		if err := verifyStored(math.MinInt64); err != nil {
+			return fmt.Errorf("after PUT: %w", err)
+		}
+
+		overflow := json.Number("9223372036854775808")
+		rejected, err := ctx.PATCH(path, map[string]interface{}{"Size": overflow})
+		if err != nil {
+			return err
+		}
+		if rejected.StatusCode != 400 {
+			return fmt.Errorf("PATCH Int64 overflow: want 400, got %d: %s", rejected.StatusCode, rejected.Body)
+		}
+		return verifyStored(math.MinInt64)
+
 	}
 
 	for _, tc := range []struct {
@@ -99,10 +137,20 @@ func NumericBoundaryTests() *framework.TestSuite {
 			fmt.Sprintf("Edm.Int64 %d round-trips exactly through POST and GET", tc.value),
 			int64WriteCaps,
 			func(ctx *framework.TestContext) error {
-				return roundtripInt64Boundary(ctx, tc.name, tc.value)
+				return roundtripInt64Boundary(ctx, tc.name, tc.value, false)
 			},
 		)
 	}
+
+	int64UpdateCaps := append(append([]framework.RequiredCapability(nil), int64WriteCaps...), framework.Require(framework.CapUpdate, "MediaItems"))
+	suite.AddTestWithCapabilities(
+		"test_int64_update_precision",
+		"PATCH and PUT preserve exact Int64 values and overflow leaves the entity unchanged",
+		int64UpdateCaps,
+		func(ctx *framework.TestContext) error {
+			return roundtripInt64Boundary(ctx, "Int64 Update Roundtrip", 0, true)
+		},
+	)
 
 	suite.AddTest(
 		"test_int64_overflow",
