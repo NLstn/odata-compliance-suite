@@ -2,6 +2,7 @@ package v4_0
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"net/url"
@@ -18,15 +19,16 @@ func NumericBoundaryTests() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata-csdl-xml/v4.0/os/odata-csdl-xml-v4.0-os.html#_Toc372793863",
 	)
 
-	// Int64 boundary values (2^63-1 / -2^63) exceed float64's 2^53 exact-integer
-	// range. This round-trips the literal write path (POST a MediaItem with
-	// Size at the boundary, then read it back) via the spec's IEEE754Compatible
-	// string convention where possible, falling back to a plain JSON number.
-	// If the service can't round-trip the exact boundary value at all, that's
-	// a real limitation worth surfacing as a skip (visible in reports, not
-	// silently passed) rather than a hard failure that would block on a
-	// specific reference implementation's current behavior.
-	roundtripInt64Boundary := func(ctx *framework.TestContext, name string, value int64) error {
+	// OData JSON 4.0 §7.1: absent IEEE754Compatible=true, Edm.Int64 is
+	// represented as a JSON number. Decode it directly into int64 so the
+	// client cannot hide precision loss by rounding the expected value too.
+	int64WriteCaps := []framework.RequiredCapability{
+		framework.Require(framework.CapInsert, "MediaItems"),
+		framework.Require(framework.CapRead, "MediaItems"),
+		framework.Require(framework.CapIndexByKey, "MediaItems"),
+		framework.Require(framework.CapDelete, "MediaItems"),
+	}
+	roundtripInt64Boundary := func(ctx *framework.TestContext, name string, value int64) (testErr error) {
 		payload := map[string]interface{}{
 			"Name":        name,
 			"ContentType": "application/octet-stream",
@@ -39,54 +41,68 @@ func NumericBoundaryTests() *framework.TestSuite {
 			return err
 		}
 		if resp.StatusCode != 201 {
-			return ctx.Skip(fmt.Sprintf(
-				"service could not round-trip Edm.Int64 boundary value %d via POST (status %d); likely a JSON-number precision limitation above 2^53",
-				value, resp.StatusCode))
+			return fmt.Errorf("POST with Edm.Int64 %d: want 201, got %d: %s", value, resp.StatusCode, resp.Body)
 		}
-
-		var created map[string]interface{}
+		type mediaResponse struct {
+			ID   string
+			Size *int64
+		}
+		var created mediaResponse
 		if err := ctx.GetJSON(resp, &created); err != nil {
-			return fmt.Errorf("failed to parse created MediaItem: %w", err)
+			return fmt.Errorf("decode created MediaItem: %w", err)
 		}
-		size, ok := created["Size"].(float64)
-		if !ok || int64(size) != value {
-			return fmt.Errorf("expected Size=%d in create response, got %v", value, created["Size"])
-		}
-
-		id, err := parseEntityID(created["ID"])
+		id, err := parseEntityID(created.ID)
 		if err != nil {
 			return err
 		}
-		getResp, err := ctx.GET(fmt.Sprintf("/MediaItems(%s)", id))
+		path := fmt.Sprintf("/MediaItems(%s)", id)
+		defer func() {
+			deleted, err := ctx.DELETE(path)
+			if err == nil && deleted.StatusCode != 204 {
+				err = fmt.Errorf("want 204, got %d", deleted.StatusCode)
+			}
+			if err != nil {
+				testErr = errors.Join(testErr, fmt.Errorf("clean up created MediaItem: %w", err))
+			}
+		}()
+		if created.Size == nil || *created.Size != value {
+			return fmt.Errorf("POST with Edm.Int64 %d returned a different Size: %s", value, resp.Body)
+		}
+		fetchedResp, err := ctx.GET(path)
 		if err != nil {
 			return err
 		}
-		var fetched map[string]interface{}
-		if err := ctx.GetJSON(getResp, &fetched); err != nil {
-			return fmt.Errorf("failed to parse fetched MediaItem: %w", err)
+		if fetchedResp.StatusCode != 200 {
+			return fmt.Errorf("GET created MediaItem: want 200, got %d", fetchedResp.StatusCode)
 		}
-		size, ok = fetched["Size"].(float64)
-		if !ok || int64(size) != value {
-			return fmt.Errorf("expected Size=%d on re-fetch, got %v", value, fetched["Size"])
+		var fetched mediaResponse
+		if err := ctx.GetJSON(fetchedResp, &fetched); err != nil {
+			return fmt.Errorf("decode fetched MediaItem: %w", err)
+		}
+		if fetched.Size == nil || *fetched.Size != value {
+			return fmt.Errorf("stored Edm.Int64 differs from %d: %s", value, fetchedResp.Body)
 		}
 		return nil
 	}
 
-	suite.AddTest(
-		"test_int64_max_value",
-		"Int64 maximum value (9223372036854775807) round-trips through POST and GET",
-		func(ctx *framework.TestContext) error {
-			return roundtripInt64Boundary(ctx, "Int64 Max Roundtrip", math.MaxInt64)
-		},
-	)
-
-	suite.AddTest(
-		"test_int64_min_value",
-		"Int64 minimum value (-9223372036854775808) round-trips through POST and GET",
-		func(ctx *framework.TestContext) error {
-			return roundtripInt64Boundary(ctx, "Int64 Min Roundtrip", math.MinInt64)
-		},
-	)
+	for _, tc := range []struct {
+		id    string
+		name  string
+		value int64
+	}{
+		{"test_int64_max_value", "Int64 Max Roundtrip", math.MaxInt64},
+		{"test_int64_min_value", "Int64 Min Roundtrip", math.MinInt64},
+		{"test_int64_above_exact_float_range", "Int64 Above 2^53 Roundtrip", 1<<53 + 1},
+	} {
+		suite.AddTestWithCapabilities(
+			tc.id,
+			fmt.Sprintf("Edm.Int64 %d round-trips exactly through POST and GET", tc.value),
+			int64WriteCaps,
+			func(ctx *framework.TestContext) error {
+				return roundtripInt64Boundary(ctx, tc.name, tc.value)
+			},
+		)
+	}
 
 	suite.AddTest(
 		"test_int64_overflow",
