@@ -31,5 +31,5 @@ jobs:
         env:
           # Immutable reference baseline includes the exact Edm.Int64 fix.
           # Pinning allows coordinated server/suite fixes to pass before either merges.
-          GO_ODATA_REF: 6b97c5d0c6f48f145ffdd9243d2cfe5e9c14fcbb
+          GO_ODATA_REF: 48f347ea631acb79a0812b4bf0143a0b02d363ad
         run: ./scripts/run-reference.sh -verbose
