@@ -31,5 +31,5 @@ jobs:
         env:
           # Immutable reference baseline includes the unsupported snapshot-isolation fix.
           # Pinning allows coordinated server/suite fixes to pass before either merges.
-          GO_ODATA_REF: 0c23e5f58cd35606484c123cfb3f60b58feee69f
+          GO_ODATA_REF: bf98199447da35a77ca0ebd77eb45a112b20ffe3
         run: ./scripts/run-reference.sh -verbose
