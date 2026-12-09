@@ -34,6 +34,12 @@ func RegisterFilterOnSingleEntityNavigationPropertiesTests(suite *framework.Test
 	)
 
 	suite.AddTest(
+		"Filter root and related properties sharing a name",
+		"Resolve unprefixed Name on Products and Category/Name on the related Category",
+		testFilterRootAndRelatedName,
+	)
+
+	suite.AddTest(
 		"Collection navigation properties still require lambda operators",
 		"Verify that collection navigation properties cannot be used without any/all",
 		testCollectionNavigationRequiresLambda,
@@ -161,4 +167,29 @@ func testCombineFilterAndExpandNavigation(ctx *framework.TestContext) error {
 		}
 		return true, ""
 	})
+}
+
+func testFilterRootAndRelatedName(ctx *framework.TestContext) error {
+	params := url.Values{
+		"$filter": {"Name eq 'Laptop' and Category/Name eq 'Electronics'"},
+		"$count":  {"true"},
+	}
+	resp, err := ctx.GET("/Products?"+params.Encode(), framework.Header{Key: "OData-MaxVersion", Value: "4.0"})
+	if err != nil {
+		return err
+	}
+	if err := ctx.AssertStatusCode(resp, 200); err != nil {
+		return err
+	}
+	var body struct {
+		Count *int `json:"@odata.count"`
+		Value []struct{ Name string }
+	}
+	if err := ctx.GetJSON(resp, &body); err != nil {
+		return err
+	}
+	if body.Count == nil || *body.Count != 1 || len(body.Value) != 1 || body.Value[0].Name != "Laptop" {
+		return fmt.Errorf("want only the seeded Laptop and count 1, got %s", resp.Body)
+	}
+	return nil
 }
