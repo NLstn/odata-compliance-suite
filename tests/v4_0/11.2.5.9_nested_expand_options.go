@@ -16,6 +16,10 @@ func NestedExpandOptions() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_SystemQueryOptionexpand",
 	)
 
+	suite.AddTest("test_expanded_top_with_parent_select", "Expanded $top applies per parent with or without projection", func(ctx *framework.TestContext) error {
+		return framework.CheckExpandedTopWithSelect(ctx, "4.0")
+	})
+
 	// Test 1: Basic nested expand — verify Descriptions array is present and non-nil.
 	suite.AddTest(
 		"test_basic_nested_expand",

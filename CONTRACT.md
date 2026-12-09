@@ -240,7 +240,7 @@ Tests assert against specific rows, so the seed data must match:
 carries full complex-type, geospatial, and duration sample values.
 
 **ProductDescriptions**: multilingual rows for several products
-(languages `EN`, `DE`, `FR`, `ES`), e.g. `Laptop` has `EN` + `DE`.
+(languages `EN`, `DE`, `FR`, `ES`), `Laptop` has `EN` + `DE`, and `Wireless Mouse` has `EN` + `FR`.
 
 **Company** singleton: `TechStore Inc.`, CEO `Sarah Johnson`, founded 2010.
 
