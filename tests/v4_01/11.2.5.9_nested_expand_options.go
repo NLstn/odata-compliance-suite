@@ -17,6 +17,10 @@ func NestedExpandOptions() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptionexpand",
 	)
 
+	suite.AddTest("test_expanded_top_with_parent_select", "Expanded $top applies per parent with or without projection", func(ctx *framework.TestContext) error {
+		return framework.CheckExpandedTopWithSelect(ctx, "4.01")
+	})
+
 	suite.AddTest(
 		"test_expand_with_filter_select_and_orderby",
 		"Expand with $filter, $select, and $orderby applies shape and order constraints",

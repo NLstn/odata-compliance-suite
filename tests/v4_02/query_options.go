@@ -66,6 +66,10 @@ func SelectKeys() *framework.TestSuite {
 
 func Expand() *framework.TestSuite {
 	suite := framework.NewTestSuite("5.1.3 OData 4.02 expand options", "Checks empty expansions and rejects duplicate options in an expand item.", urlSpec+"#sec_SystemQueryOption_expand")
+	suite.AddTest("test_expanded_top_with_parent_select", "Expanded $top applies per parent with or without projection", func(ctx *framework.TestContext) error {
+		return framework.CheckExpandedTopWithSelect(ctx, "4.02")
+	})
+
 	suite.AddTest("test_empty_expand", "An empty $expand is valid and contains no expanded navigation properties", func(ctx *framework.TestContext) error {
 		path := "/Products?$filter=Name%20eq%20'Laptop'"
 		baseline, err := readCollection(ctx, path, max402)
