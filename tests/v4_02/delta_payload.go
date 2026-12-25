@@ -13,7 +13,7 @@ import (
 )
 
 func DeltaPayload() *framework.TestSuite {
-	suite := framework.NewTestSuite("15 OData 4.02 delta payload", "Checks the ETag of an added entity and ordered control information on a deletion.", jsonSpec+"#sec_DeletedEntity")
+	suite := framework.NewTestSuite("15 OData 4.02 delta payload", "Checks the ETag of an added entity and ordered control information on a deletion.", jsonSpec+"#DeletedEntity")
 	suite.AddTestWithCapabilities("test_delta_etag_and_deleted_type_order",
 		"Delta entries carry the added entity ETag and keep deleted type immediately after removed",
 		[]framework.RequiredCapability{

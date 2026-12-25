@@ -13,7 +13,7 @@ func BatchRequests() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.9 Batch Requests",
 		"Tests batch request processing according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_BatchRequests",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752313",
 	)
 
 	getProductSegment := func(ctx *framework.TestContext, index int) (string, error) {

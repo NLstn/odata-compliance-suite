@@ -1,0 +1,979 @@
+package main
+
+import (
+	"github.com/nlstn/odata-compliance-suite/framework"
+	v4_0 "github.com/nlstn/odata-compliance-suite/tests/v4_0"
+	v4_01 "github.com/nlstn/odata-compliance-suite/tests/v4_01"
+	v4_02 "github.com/nlstn/odata-compliance-suite/tests/v4_02"
+	"github.com/nlstn/odata-compliance-suite/tests/vocabularies/aggregation"
+	"github.com/nlstn/odata-compliance-suite/tests/vocabularies/capabilities"
+	"github.com/nlstn/odata-compliance-suite/tests/vocabularies/core"
+	"github.com/nlstn/odata-compliance-suite/tests/vocabularies/validation"
+)
+
+func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
+	// Gather test suites
+	testSuites := []TestSuiteInfo{}
+
+	// Register v4.0 tests
+	if selectedVersion == "all" || selectedVersion == "4.0" {
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "1.1_introduction",
+			Version: "4.0",
+			Suite:   v4_0.Introduction,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "2.1_conformance",
+			Version: "4.0",
+			Suite:   v4_0.Conformance,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "3.1_edmx_element",
+			Version: "4.0",
+			Suite:   v4_0.EDMXElement,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "3.2_dataservices_element",
+			Version: "4.0",
+			Suite:   v4_0.DataServicesElement,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "3.3_reference_element",
+			Version: "4.0",
+			Suite:   v4_0.ReferenceElement,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "3.4_include_element",
+			Version: "4.0",
+			Suite:   v4_0.IncludeElement,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "3.5_includeannotations_element",
+			Version: "4.0",
+			Suite:   v4_0.IncludeAnnotationsElement,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "4.1_nominal_types",
+			Version: "4.0",
+			Suite:   v4_0.NominalTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "4.2_structured_types",
+			Version: "4.0",
+			Suite:   v4_0.StructuredTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "4.3_navigation_properties",
+			Version: "4.0",
+			Suite:   v4_0.NavigationProperties,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "4.4_primitive_types",
+			Version: "4.0",
+			Suite:   v4_0.PrimitiveTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "4.5_builtin_abstract_types",
+			Version: "4.0",
+			Suite:   v4_0.BuiltInAbstractTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "4.6_annotations",
+			Version: "4.0",
+			Suite:   v4_0.MetadataAnnotations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.1_primitive_data_types",
+			Version: "4.0",
+			Suite:   v4_0.PrimitiveDataTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.1.1_numeric_edge_cases",
+			Version: "4.0",
+			Suite:   v4_0.NumericEdgeCases,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.1.2_byte_types",
+			Version: "4.0",
+			Suite:   v4_0.ByteTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.1.3_int16_type",
+			Version: "4.0",
+			Suite:   v4_0.Int16Type,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.1.4_single_type",
+			Version: "4.0",
+			Suite:   v4_0.SingleType,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.1.5_numeric_boundary_tests",
+			Version: "4.0",
+			Suite:   v4_0.NumericBoundaryTests,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.2_nullable_properties",
+			Version: "4.0",
+			Suite:   v4_0.NullableProperties,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.3_collection_properties",
+			Version: "4.0",
+			Suite:   v4_0.CollectionProperties,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.4_temporal_data_types",
+			Version: "4.0",
+			Suite:   v4_0.TemporalDataTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.5_guid_type",
+			Version: "4.0",
+			Suite:   v4_0.GuidType,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.6_binary_type",
+			Version: "4.0",
+			Suite:   v4_0.BinaryType,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.7_date_timeofday_types",
+			Version: "4.0",
+			Suite:   v4_0.DateTimeOfDayTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.8_duration_type",
+			Version: "4.0",
+			Suite:   v4_0.DurationType,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.2_complex_types",
+			Version: "4.0",
+			Suite:   v4_0.ComplexTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.2.1_complex_filter",
+			Version: "4.0",
+			Suite:   v4_0.ComplexFilter,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.2.2_complex_orderby",
+			Version: "4.0",
+			Suite:   v4_0.ComplexOrderBy,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.2_custom_query_options",
+			Version: "4.0",
+			Suite:   v4_0.CustomQueryOptions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.3_enum_types",
+			Version: "4.0",
+			Suite:   v4_0.EnumTypes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.3_enum_metadata_members",
+			Version: "4.0",
+			Suite:   v4_0.EnumMetadataMembers,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.4_type_definitions",
+			Version: "4.0",
+			Suite:   v4_0.TypeDefinitions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "6.1_extensibility",
+			Version: "4.0",
+			Suite:   v4_0.Extensibility,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "7.1.1_unicode_strings",
+			Version: "4.0",
+			Suite:   v4_0.UnicodeStrings,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.1.1_header_content_type",
+			Version: "4.0",
+			Suite:   v4_0.HeaderContentType,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.1.2_request_headers",
+			Version: "4.0",
+			Suite:   v4_0.RequestHeaders,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.1.3_response_headers",
+			Version: "4.0",
+			Suite:   v4_0.ResponseHeaders,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.1-8.3_header_preference_surface",
+			Version: "4.0",
+			Suite:   v4_0.HeaderPreferenceSurface,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.1.5_response_status_codes",
+			Version: "4.0",
+			Suite:   v4_0.ResponseStatusCodes,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.1.6_invalid_query_parameters",
+			Version: "4.0",
+			Suite:   v4_0.InvalidQueryParameters,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.1.7_method_not_allowed",
+			Version: "4.0",
+			Suite:   v4_0.MethodNotAllowed,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.1_cache_control_header",
+			Version: "4.0",
+			Suite:   v4_0.CacheControlHeader,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.2_header_if_match",
+			Version: "4.0",
+			Suite:   v4_0.HeaderIfMatch,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.3_header_odata_entityid",
+			Version: "4.0",
+			Suite:   v4_0.HeaderODataEntityId,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.4_header_content_id",
+			Version: "4.0",
+			Suite:   v4_0.HeaderContentId,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.5_header_location",
+			Version: "4.0",
+			Suite:   v4_0.HeaderLocation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.6_header_odata_version",
+			Version: "4.0",
+			Suite:   v4_0.HeaderODataVersion,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.6_header_isolation",
+			Version: "4.0",
+			Suite:   v4_0.HeaderIsolation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.7_header_accept",
+			Version: "4.0",
+			Suite:   v4_0.HeaderAccept,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.8_header_prefer",
+			Version: "4.0",
+			Suite:   v4_0.HeaderPrefer,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.8.1_preference_allow_entityreferences",
+			Version: "4.0",
+			Suite:   v4_0.PreferenceAllowEntityReferences,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.8.4_preference_include_annotations",
+			Version: "4.0",
+			Suite:   v4_0.PreferenceIncludeAnnotations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.9_header_maxversion",
+			Version: "4.0",
+			Suite:   v4_0.HeaderMaxVersion,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.3_error_responses",
+			Version: "4.0",
+			Suite:   v4_0.ErrorResponses,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.4_error_response_consistency",
+			Version: "4.0",
+			Suite:   v4_0.ErrorResponseConsistency,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "9.1_service_document",
+			Version: "4.0",
+			Suite:   v4_0.ServiceDocument,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "9.2_metadata_document",
+			Version: "4.0",
+			Suite:   v4_0.MetadataDocument,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "9.2.1_metadata_reference_integrity",
+			Version: "4.0",
+			Suite:   v4_0.MetadataReferenceIntegrity,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "9.3_annotations_metadata",
+			Version: "4.0",
+			Suite:   v4_0.AnnotationsMetadata,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "10.1_json_format",
+			Version: "4.0",
+			Suite:   v4_0.JSONFormat,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "10.2_odata_annotations",
+			Version: "4.0",
+			Suite:   v4_0.ODataAnnotations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.1_resource_path",
+			Version: "4.0",
+			Suite:   v4_0.ResourcePath,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.1_addressing_entities",
+			Version: "4.0",
+			Suite:   v4_0.AddressingEntities,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.1_crossjoin",
+			Version: "4.0",
+			Suite:   v4_0.CrossJoin,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.2_canonical_url",
+			Version: "4.0",
+			Suite:   v4_0.CanonicalURL,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.3_property_access",
+			Version: "4.0",
+			Suite:   v4_0.PropertyAccess,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.4_collection_operations",
+			Version: "4.0",
+			Suite:   v4_0.CollectionOperations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.4.1_query_search",
+			Version: "4.0",
+			Suite:   v4_0.QuerySearch,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.4.2_count_segment",
+			Version: "4.0",
+			Suite:   v4_0.CountSegment,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.1_query_filter",
+			Version: "4.0",
+			Suite:   v4_0.QueryFilter,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.2_query_select_orderby",
+			Version: "4.0",
+			Suite:   v4_0.QuerySelectOrderby,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.3_query_top_skip",
+			Version: "4.0",
+			Suite:   v4_0.QueryTopSkip,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.4_query_apply",
+			Version: "4.0",
+			Suite:   v4_0.QueryApply,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.4.1_advanced_apply",
+			Version: "4.0",
+			Suite:   v4_0.AdvancedApply,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.4.2_apply_transformation_catalog",
+			Version: "4.0",
+			Suite:   v4_0.ApplyTransformationCatalog,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.4.3_apply_rollup",
+			Version: "4.0",
+			Suite:   v4_0.QueryApplyRollup,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name: "11.2.5.4.4_apply_pipeline", Version: "4.0", Suite: v4_0.QueryApplyPipeline,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.5.4.5_apply_hierarchy", Version: "4.0", Suite: v4_0.QueryApplyHierarchy})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.5.4.6_apply_nested", Version: "4.0", Suite: v4_0.ApplyNested})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.5_query_count",
+			Version: "4.0",
+			Suite:   v4_0.QueryCount,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.6_query_expand",
+			Version: "4.0",
+			Suite:   v4_0.QueryExpand,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.7_query_skiptoken",
+			Version: "4.0",
+			Suite:   v4_0.QuerySkiptoken,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.8_parameter_aliases",
+			Version: "4.0",
+			Suite:   v4_0.ParameterAliases,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.9_nested_expand_options",
+			Version: "4.0",
+			Suite:   v4_0.NestedExpandOptions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.9_nested_expand_advanced",
+			Version: "4.0",
+			Suite:   v4_0.NestedExpandAdvanced,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.10_query_option_combinations",
+			Version: "4.0",
+			Suite:   v4_0.QueryOptionCombinations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.11_query_select_with_navigation_filter",
+			Version: "4.0",
+			Suite:   v4_0.QuerySelectWithNavigationFilter,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.12_pagination_edge_cases",
+			Version: "4.0",
+			Suite:   v4_0.PaginationEdgeCases,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.6_query_format",
+			Version: "4.0",
+			Suite:   v4_0.QueryFormat,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.7_metadata_levels",
+			Version: "4.0",
+			Suite:   v4_0.MetadataLevels,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.8_delta_links",
+			Version: "4.0",
+			Suite:   v4_0.DeltaLinks,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.9_lambda_operators",
+			Version: "4.0",
+			Suite:   v4_0.LambdaOperators,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.10_addressing_operations",
+			Version: "4.0",
+			Suite:   v4_0.AddressingOperations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.11_property_value",
+			Version: "4.0",
+			Suite:   v4_0.PropertyValue,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.12_stream_properties",
+			Version: "4.0",
+			Suite:   v4_0.StreamProperties,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.13_type_casting",
+			Version: "4.0",
+			Suite:   v4_0.TypeCasting,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.14_url_encoding",
+			Version: "4.0",
+			Suite:   v4_0.URLEncoding,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.15_entity_references",
+			Version: "4.0",
+			Suite:   v4_0.EntityReferences,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.16_singleton_operations",
+			Version: "4.0",
+			Suite:   v4_0.SingletonOperations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.17_case_sensitivity",
+			Version: "4.0",
+			Suite:   v4_0.CaseSensitivity,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.1_filter_string_functions",
+			Version: "4.0",
+			Suite:   v4_0.FilterStringFunctions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.2_filter_date_functions",
+			Version: "4.0",
+			Suite:   v4_0.FilterDateFunctions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.3_filter_arithmetic_functions",
+			Version: "4.0",
+			Suite:   v4_0.FilterArithmeticFunctions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.4_filter_type_functions",
+			Version: "4.0",
+			Suite:   v4_0.FilterTypeFunctions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.5_filter_logical_operators",
+			Version: "4.0",
+			Suite:   v4_0.FilterLogicalOperators,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.6_filter_comparison_operators",
+			Version: "4.0",
+			Suite:   v4_0.FilterComparisonOperators,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.7_filter_geo_functions",
+			Version: "4.0",
+			Suite:   v4_0.FilterGeoFunctions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.8_filter_expanded_properties",
+			Version: "4.0",
+			Suite:   v4_0.FilterExpandedProperties,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.9_string_function_edge_cases",
+			Version: "4.0",
+			Suite:   v4_0.StringFunctionEdgeCases,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.10_filter_single_entity_navigation",
+			Version: "4.0",
+			Suite:   v4_0.FilterOnSingleEntityNavigationProperties,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.3.11_orderby_navigation_property",
+			Version: "4.0",
+			Suite:   v4_0.OrderByNavigationProperty,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.1_requesting_entities",
+			Version: "4.0",
+			Suite:   v4_0.RequestingEntities,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.2_create_entity",
+			Version: "4.0",
+			Suite:   v4_0.CreateEntity,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.2.1_odata_bind",
+			Version: "4.0",
+			Suite:   v4_0.ODataBind,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.3_update_entity",
+			Version: "4.0",
+			Suite:   v4_0.UpdateEntity,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.4_delete_entity",
+			Version: "4.0",
+			Suite:   v4_0.DeleteEntity,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.5_upsert",
+			Version: "4.0",
+			Suite:   v4_0.Upsert,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.6_relationships",
+			Version: "4.0",
+			Suite:   v4_0.Relationships,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.6.1_navigation_property_operations",
+			Version: "4.0",
+			Suite:   v4_0.NavigationPropertyOperations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.7_deep_insert",
+			Version: "4.0",
+			Suite:   v4_0.DeepInsert,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.8_modify_relationships",
+			Version: "4.0",
+			Suite:   v4_0.ModifyRelationships,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.9_batch_requests",
+			Version: "4.0",
+			Suite:   v4_0.BatchRequests,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.9.1_batch_error_handling",
+			Version: "4.0",
+			Suite:   v4_0.BatchErrorHandling,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.9.3_batch_content_id_referencing",
+			Version: "4.0",
+			Suite:   v4_0.BatchContentIDReferencing,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.10_asynchronous_requests",
+			Version: "4.0",
+			Suite:   v4_0.AsynchronousRequests,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.11_head_requests",
+			Version: "4.0",
+			Suite:   v4_0.HEADRequests,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.12_returning_results",
+			Version: "4.0",
+			Suite:   v4_0.ReturningResults,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.13_action_function_parameters",
+			Version: "4.0",
+			Suite:   v4_0.ActionFunctionParameters,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.14_null_value_handling",
+			Version: "4.0",
+			Suite:   v4_0.NullValueHandling,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.4.15_data_validation",
+			Version: "4.0",
+			Suite:   v4_0.DataValidation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.5.1_conditional_requests",
+			Version: "4.0",
+			Suite:   v4_0.ConditionalRequests,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.6_annotations",
+			Version: "4.0",
+			Suite:   v4_0.InstanceAnnotations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "12.1_operations",
+			Version: "4.0",
+			Suite:   v4_0.Operations,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "13.1_asynchronous_processing",
+			Version: "4.0",
+			Suite:   v4_0.AsynchronousProcessing,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "14.1_vocabulary_annotations",
+			Version: "4.0",
+			Suite:   v4_0.VocabularyAnnotations,
+		})
+	}
+
+	// Register vocabulary tests (separate from protocol versions)
+	if selectedVersion == "all" || selectedVersion == "vocabularies" || selectedVersion == "vocab" {
+		// Core vocabulary tests
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_core_computed",
+			Version: "vocabularies",
+			Suite:   core.ComputedAnnotation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_core_immutable",
+			Version: "vocabularies",
+			Suite:   core.ImmutableAnnotation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_core_description",
+			Version: "vocabularies",
+			Suite:   core.DescriptionAnnotation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_core_permissions",
+			Version: "vocabularies",
+			Suite:   core.PermissionsAnnotation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_core_operation_available",
+			Version: "vocabularies",
+			Suite:   core.OperationAvailableAnnotation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_core_long_description",
+			Version: "vocabularies",
+			Suite:   core.LongDescriptionAnnotation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_core_optimistic_concurrency",
+			Version: "vocabularies",
+			Suite:   core.OptimisticConcurrencyAnnotation,
+		})
+
+		// Capabilities vocabulary tests
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_insert",
+			Version: "vocabularies",
+			Suite:   capabilities.InsertRestrictions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_update",
+			Version: "vocabularies",
+			Suite:   capabilities.UpdateRestrictions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_delete",
+			Version: "vocabularies",
+			Suite:   capabilities.DeleteRestrictions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_filter",
+			Version: "vocabularies",
+			Suite:   capabilities.FilterRestrictions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_sort",
+			Version: "vocabularies",
+			Suite:   capabilities.SortRestrictions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_expand",
+			Version: "vocabularies",
+			Suite:   capabilities.ExpandRestrictions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_count",
+			Version: "vocabularies",
+			Suite:   capabilities.CountRestrictions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_select_support",
+			Version: "vocabularies",
+			Suite:   capabilities.SelectSupport,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_read",
+			Version: "vocabularies",
+			Suite:   capabilities.ReadRestrictions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_change_tracking",
+			Version: "vocabularies",
+			Suite:   capabilities.ChangeTracking,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_capabilities_reference_query_restrictions",
+			Version: "vocabularies",
+			Suite:   capabilities.ReferenceQueryRestrictions,
+		})
+
+		// Aggregation vocabulary tests
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_aggregation_recursive_hierarchy",
+			Version: "vocabularies",
+			Suite:   aggregation.RecursiveHierarchyAnnotation,
+		})
+
+		// Validation vocabulary tests
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "vocab_validation_pattern",
+			Version: "vocabularies",
+			Suite:   validation.PatternAnnotation,
+		})
+	}
+
+	// Register v4.01 tests
+	if selectedVersion == "all" || selectedVersion == "4.01" {
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.6_header_odata_version",
+			Version: "4.01",
+			Suite:   v4_01.HeaderODataVersion,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.6_header_isolation",
+			Version: "4.01",
+			Suite:   v4_01.HeaderIsolation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.9_header_maxversion",
+			Version: "4.01",
+			Suite:   v4_01.HeaderMaxVersion,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.3.8_header_vary",
+			Version: "4.01",
+			Suite:   v4_01.HeaderVary,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "9.2_metadata_documents_4_01",
+			Version: "4.01",
+			Suite:   v4_01.MetadataDocuments,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "10.2_json_control_4_01",
+			Version: "4.01",
+			Suite:   v4_01.JSONControlInformation,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.1_key_as_segments",
+			Version: "4.01",
+			Suite:   v4_01.KeyAsSegments,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.1_additional_paths_4_01",
+			Version: "4.01",
+			Suite:   v4_01.AdditionalResourcePaths,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.9_nested_expand_options",
+			Version: "4.01",
+			Suite:   v4_01.NestedExpandOptions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.8.6_preference_omit_values",
+			Version: "4.01",
+			Suite:   v4_01.PreferenceOmitValues,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.2.8.10_preference_wait",
+			Version: "4.01",
+			Suite:   v4_01.PreferenceWait,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "8.3.1_header_async_result",
+			Version: "4.01",
+			Suite:   v4_01.HeaderAsyncResult,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.1_filter_in_operator",
+			Version: "4.01",
+			Suite:   v4_01.InOperator,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.5.1.1_filter_divby_operator",
+			Version: "4.01",
+			Suite:   v4_01.FilterDivByOperator,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.8_query_compute",
+			Version: "4.01",
+			Suite:   v4_01.QueryCompute,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.11_orderby_computed_properties",
+			Version: "4.01",
+			Suite:   v4_01.OrderByComputedProperties,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.13_query_index",
+			Version: "4.01",
+			Suite:   v4_01.QueryIndex,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.12_query_schemaversion",
+			Version: "4.01",
+			Suite:   v4_01.QuerySchemaVersion,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.17_case_insensitive_system_query_options",
+			Version: "4.01",
+			Suite:   v4_01.CaseInsensitiveSystemQueryOptions,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "12.2_function_action_overloading",
+			Version: "4.01",
+			Suite:   v4_01.FunctionActionOverloading,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "19_json_batch",
+			Version: "4.01",
+			Suite:   v4_01.JSONBatch,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.2.5.14_wildcard_select_expand",
+			Version: "4.01",
+			Suite:   v4_01.WildcardSelectExpand,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "11.5.3.3_filter_matches_pattern",
+			Version: "4.01",
+			Suite:   v4_01.MatchesPatternFilter,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "5.1.1.13_primitive_literals_4_01",
+			Version: "4.01",
+			Suite:   v4_01.PrimitiveLiterals,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "13.2_intermediate_deltas_4_01",
+			Version: "4.01",
+			Suite:   v4_01.IntermediateDeltas,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "13.2_advanced_deltas_4_01",
+			Version: "4.01",
+			Suite:   v4_01.AdvancedDeltas,
+		})
+	}
+
+	if selectedVersion == "all" || selectedVersion == "4.02" {
+		testSuites = append(testSuites,
+			TestSuiteInfo{
+				Name: "5.1_protocol_versioning_4_02", Version: "4.02", Suite: v4_02.ProtocolVersioning,
+				ConformanceLevel: framework.LevelMinimal, Feature: "HTTP Protocol",
+			},
+			TestSuiteInfo{
+				Name: "8.2.6_header_isolation_4_02", Version: "4.02", Suite: v4_02.HeaderIsolation,
+				ConformanceLevel: framework.LevelAdvanced, Feature: "HTTP Protocol",
+			},
+			TestSuiteInfo{
+				Name: "10.2_context_url_4_02", Version: "4.02", Suite: v4_02.ContextURL,
+				ConformanceLevel: framework.LevelMinimal, Feature: "URL Conventions",
+			},
+			TestSuiteInfo{
+				Name: "5.1.4_select_keys_4_02", Version: "4.02", Suite: v4_02.SelectKeys,
+				ConformanceLevel: framework.LevelIntermediate, Feature: "Selection",
+			},
+			TestSuiteInfo{
+				Name: "4.17_query_request_body_4_02", Version: "4.02", Suite: v4_02.QueryRequestBody,
+				ConformanceLevel: framework.LevelIntermediate, Feature: "Query Options",
+			},
+			TestSuiteInfo{
+				Name: "5.1.3_expand_4_02", Version: "4.02", Suite: v4_02.Expand,
+				ConformanceLevel: framework.LevelAdvanced, Feature: "Expansion",
+			},
+			TestSuiteInfo{
+				Name: "5.1.1.7.1_filter_matches_pattern_4_02", Version: "4.02", Suite: v4_02.MatchesPattern,
+				ConformanceLevel: framework.LevelAdvanced, Feature: "Filtering",
+			},
+			TestSuiteInfo{
+				Name: "19_json_batch_4_02", Version: "4.02", Suite: v4_02.JSONBatch,
+				ConformanceLevel: framework.LevelAdvanced, Feature: "Batch",
+			},
+			TestSuiteInfo{
+				Name: "15_delta_payload_4_02", Version: "4.02", Suite: v4_02.DeltaPayload,
+				ConformanceLevel: framework.LevelIntermediate, Feature: "Delta",
+			},
+		)
+	}
+
+	return testSuites
+}

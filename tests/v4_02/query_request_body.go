@@ -8,7 +8,7 @@ import (
 )
 
 func QueryRequestBody() *framework.TestSuite {
-	suite := framework.NewTestSuite("4.17 OData 4.02 query bodies", "Exercises QUERY and the 4.02 query body encodings.", urlSpec+"#sec_PassingQueryOptionsintheRequestBody")
+	suite := framework.NewTestSuite("4.17 OData 4.02 query bodies", "Exercises QUERY and the 4.02 query body encodings.", urlSpec+"#PassingQueryOptionsintheRequestBody")
 
 	for _, tc := range []struct {
 		name, mediaType, body string

@@ -40,6 +40,19 @@ The Minimal/Intermediate/Advanced summary is a suite coverage grouping, not a
 formal OASIS certification. See [`CONFORMANCE.md`](./CONFORMANCE.md); skipped
 tests make a band incomplete rather than silently counting it as met.
 
+The generated [specification reference matrix](./SPEC_COVERAGE.md) maps the
+registered suites and test cases to their declared OASIS sections and identifies
+headings without a direct reference. It differentiates existing links, suspected
+legacy anchors, and references that need review; it is not a compliance
+percentage. Generate it offline (no service needed):
+
+```bash
+go run . --coverage-matrix > SPEC_COVERAGE.md
+```
+
+See [the coverage workflow](./coverage/README.md) for how to turn the inventory
+into independently reviewed, version-specific behavioral tests.
+
 ## Requirements
 
 - A running OData service that exposes the **reference data model**

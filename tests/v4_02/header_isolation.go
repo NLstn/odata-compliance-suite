@@ -11,7 +11,7 @@ func HeaderIsolation() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.6 Header Isolation (OData 4.02)",
 		"Tests unsupported snapshot rejection or a consistent continuation for OData 4.02.",
-		protocolSpec+"#sec_HeaderIsolationODataIsolation",
+		protocolSpec+"#HeaderIsolationODataIsolation",
 	)
 	suite.AddTest("test_isolation_snapshot_402",
 		"Reject unsupported snapshot isolation before writes or preserve the snapshot",

@@ -14,7 +14,7 @@ func HeaderAccept() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.7 Header Accept",
 		"Tests Accept header content negotiation and handling of different media types",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_HeaderAccept",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Header_Accept",
 	)
 
 	registerHeaderAcceptTests(suite)
