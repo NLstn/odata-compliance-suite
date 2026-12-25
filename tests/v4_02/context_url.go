@@ -9,7 +9,7 @@ import (
 )
 
 func ContextURL() *framework.TestSuite {
-	suite := framework.NewTestSuite("10.2 OData 4.02 context URL", "Checks canonical parentheses keys and unescaped context fragments.", protocolSpec+"#sec_ContextURL")
+	suite := framework.NewTestSuite("10.2 OData 4.02 context URL", "Checks canonical parentheses keys and unescaped context fragments.", protocolSpec+"#ContextURL")
 	suite.AddTest("test_canonical_property_context", "A property context fragment formats the composite key canonically", func(ctx *framework.TestContext) error {
 		items, err := readCollection(ctx, "/ProductDescriptions?$filter=LanguageKey%20eq%20'EN'&$top=1", max402)
 		if err != nil {

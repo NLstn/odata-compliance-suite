@@ -10,7 +10,7 @@ import (
 )
 
 func ProtocolVersioning() *framework.TestSuite {
-	suite := framework.NewTestSuite("5.1 OData 4.02 protocol versioning", "Checks response negotiation and CSDL versions.", protocolSpec+"#sec_ProtocolVersioning")
+	suite := framework.NewTestSuite("5.1 OData 4.02 protocol versioning", "Checks response negotiation and CSDL versions.", protocolSpec+"#ProtocolVersioning")
 	suite.AddTest("test_negotiate_402", "The response uses the highest supported version within the client cap", func(ctx *framework.TestContext) error {
 		for _, tc := range []struct{ cap, want string }{
 			{"4.0", "4.0"}, {"4.01", "4.01"}, {"4.019", "4.01"}, {"4.02", "4.02"}, {"4.1", "4.02"}, {"5.0", "4.02"},

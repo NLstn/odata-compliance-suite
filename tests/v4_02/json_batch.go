@@ -10,7 +10,7 @@ import (
 )
 
 func JSONBatch() *framework.TestSuite {
-	suite := framework.NewTestSuite("19 OData 4.02 JSON batch", "Checks ordered requests, implicit group dependencies, and error continuation.", jsonSpec+"#sec_BatchRequestsandResponses")
+	suite := framework.NewTestSuite("19 OData 4.02 JSON batch", "Checks ordered requests, implicit group dependencies, and error continuation.", jsonSpec+"#BatchRequestsandResponses")
 	suite.AddTest("test_batch_streaming_order", "4.02 streaming batch requests require id first and body last", func(ctx *framework.TestContext) error {
 		for _, body := range []string{
 			`{"requests":[{"method":"GET","id":"read","url":"Products?$top=1"}]}`,

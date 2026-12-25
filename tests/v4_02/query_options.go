@@ -10,7 +10,7 @@ import (
 )
 
 func SelectKeys() *framework.TestSuite {
-	suite := framework.NewTestSuite("5.1.4 OData 4.02 select keys", "Checks $key projection with simple, composite, and navigation keys.", urlSpec+"#sec_SystemQueryOption_select")
+	suite := framework.NewTestSuite("5.1.4 OData 4.02 select keys", "Checks $key projection with simple, composite, and navigation keys.", urlSpec+"#SystemQueryOptionselect")
 	suite.AddTest("test_select_key", "$select=$key,Name projects a single key alongside the requested property", func(ctx *framework.TestContext) error {
 		path := "/Products?$filter=Name%20eq%20'Laptop'&$select=$key,Name"
 		items, err := readCollection(ctx, path, max402)
@@ -65,7 +65,7 @@ func SelectKeys() *framework.TestSuite {
 }
 
 func Expand() *framework.TestSuite {
-	suite := framework.NewTestSuite("5.1.3 OData 4.02 expand options", "Checks empty expansions and rejects duplicate options in an expand item.", urlSpec+"#sec_SystemQueryOption_expand")
+	suite := framework.NewTestSuite("5.1.3 OData 4.02 expand options", "Checks empty expansions and rejects duplicate options in an expand item.", urlSpec+"#SystemQueryOptionexpand")
 	suite.AddTest("test_expanded_top_with_parent_select", "Expanded $top applies per parent with or without projection", func(ctx *framework.TestContext) error {
 		return framework.CheckExpandedTopWithSelect(ctx, "4.02")
 	})
@@ -133,7 +133,7 @@ func Expand() *framework.TestSuite {
 }
 
 func MatchesPattern() *framework.TestSuite {
-	suite := framework.NewTestSuite("5.1.1.7.1 OData 4.02 matchespattern flags", "Checks case-insensitive matches and null results for invalid flag values.", urlSpec+"#sec_matchespattern")
+	suite := framework.NewTestSuite("5.1.1.7.1 OData 4.02 matchespattern flags", "Checks case-insensitive matches and null results for invalid flag values.", urlSpec+"#matchespattern")
 	suite.AddTest("test_matchespattern_case_insensitive", "The i flag changes the matchespattern result", func(ctx *framework.TestContext) error {
 		for _, tc := range []struct {
 			flags string
