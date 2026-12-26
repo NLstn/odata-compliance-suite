@@ -17,6 +17,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.0 tests
 	if selectedVersion == "all" || selectedVersion == "4.0" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.1_metadata_requests_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.MetadataRequestTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752279")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Metadata Requests"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
 			return framework.ContextURLTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752257", "core")
 		}, ConformanceLevel: framework.LevelMinimal, Feature: "Context URL"})
@@ -305,11 +308,6 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 			Name:    "8.4_error_response_consistency",
 			Version: "4.0",
 			Suite:   v4_0.ErrorResponseConsistency,
-		})
-		testSuites = append(testSuites, TestSuiteInfo{
-			Name:    "9.1_service_document",
-			Version: "4.0",
-			Suite:   v4_0.ServiceDocument,
 		})
 		testSuites = append(testSuites, TestSuiteInfo{
 			Name:    "9.2_metadata_document",
@@ -816,6 +814,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.01 tests
 	if selectedVersion == "all" || selectedVersion == "4.01" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.1_metadata_requests_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.MetadataRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_MetadataRequests")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Metadata Requests"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.ContextURLTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_ContextURL", "core")
 		}, ConformanceLevel: framework.LevelMinimal, Feature: "Context URL"})
@@ -969,6 +970,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 	}
 
 	if selectedVersion == "all" || selectedVersion == "4.02" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.1_metadata_requests_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.MetadataRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#MetadataRequests")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Metadata Requests"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.ContextURLTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#ContextURL", "core")
 		}, ConformanceLevel: framework.LevelMinimal, Feature: "Context URL"})
