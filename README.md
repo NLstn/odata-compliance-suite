@@ -17,7 +17,7 @@ can all be measured the same way.
 170+ suites / 1,200+ individual tests across:
 
 - Service document & metadata (`$metadata` XML + JSON)
-- Media entity stream bytes, actual MIME types, and resource-specific Accept / `$format` negotiation across all three versions.
+- Media entity stream bytes, actual MIME types, resource-specific Accept / `$format` negotiation, and direct single-valued media navigation (including null and batch reads) across all three versions.
 - Query options: `$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$expand`,
   `$count`, `$search`, `$compute`, `$apply` (full transformation catalog),
   `$format`, `$index`, `$skiptoken`, parameter aliases
