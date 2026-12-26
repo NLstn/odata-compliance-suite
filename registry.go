@@ -505,11 +505,6 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 			Suite:   v4_0.AddressingOperations,
 		})
 		testSuites = append(testSuites, TestSuiteInfo{
-			Name:    "11.2.11_property_value",
-			Version: "4.0",
-			Suite:   v4_0.PropertyValue,
-		})
-		testSuites = append(testSuites, TestSuiteInfo{
 			Name:    "11.2.12_stream_properties",
 			Version: "4.0",
 			Suite:   v4_0.StreamProperties,

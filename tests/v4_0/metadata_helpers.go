@@ -26,8 +26,13 @@ type csdlSchema struct {
 
 type csdlEntityContainer struct {
 	EntitySets []csdlEntitySet `xml:"EntitySet"`
+	Singletons []csdlSingleton `xml:"Singleton"`
 }
 
+type csdlSingleton struct {
+	Name string `xml:"Name,attr"`
+	Type string `xml:"Type,attr"`
+}
 type csdlEntitySet struct {
 	Name       string `xml:"Name,attr"`
 	EntityType string `xml:"EntityType,attr"`
