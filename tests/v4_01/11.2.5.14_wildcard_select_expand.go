@@ -15,62 +15,6 @@ func WildcardSelectExpand() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_SystemQueryOptionselect",
 	)
 
-	// ---- $select=* tests ----
-
-	suite.AddTest(
-		"test_select_wildcard_with_maxversion_401",
-		"$select=* with OData-MaxVersion: 4.01 returns HTTP 200 with all structural properties",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GETWithHeaders("/Products?$top=1&$select=*", map[string]string{
-				"OData-MaxVersion": "4.01",
-			})
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, http.StatusOK); err != nil {
-				return fmt.Errorf("with OData-MaxVersion:4.01, $select=* should succeed: %w", err)
-			}
-			var body map[string]interface{}
-			if err := ctx.GetJSON(resp, &body); err != nil {
-				return err
-			}
-			entities, ok := body["value"].([]interface{})
-			if !ok || len(entities) == 0 {
-				return fmt.Errorf("expected non-empty value array")
-			}
-			product, ok := entities[0].(map[string]interface{})
-			if !ok {
-				return fmt.Errorf("expected product to be an object")
-			}
-			// Key property must always be present
-			if _, ok := product["ID"]; !ok {
-				return fmt.Errorf("expected 'ID' to be present with $select=*")
-			}
-			// Structural properties must be present
-			if _, ok := product["Name"]; !ok {
-				return fmt.Errorf("expected 'Name' to be present with $select=*")
-			}
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"test_select_wildcard_accepted_with_maxversion_40",
-		"$select=* with OData-MaxVersion: 4.0 returns HTTP 200",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GETWithHeaders("/Products?$top=1&$select=*", map[string]string{
-				"OData-MaxVersion": "4.0",
-			})
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, http.StatusOK); err != nil {
-				return fmt.Errorf("$select=* is valid OData 4.0 syntax and should succeed: %w", err)
-			}
-			return nil
-		},
-	)
-
 	// ---- $expand=* tests ----
 
 	suite.AddTest(

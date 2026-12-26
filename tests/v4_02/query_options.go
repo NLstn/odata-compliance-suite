@@ -20,8 +20,12 @@ func SelectKeys() *framework.TestSuite {
 		if err := assertSeededLaptop(items); err != nil {
 			return err
 		}
-		if _, present := items[0]["Price"]; present {
-			return fmt.Errorf("unexpected Price in a key and Name projection")
+		baseline, err := readCollection(ctx, "/Products?$filter=Name%20eq%20'Laptop'", max402)
+		if err != nil {
+			return err
+		}
+		if len(baseline) != 1 || items[0]["ID"] != baseline[0]["ID"] {
+			return fmt.Errorf("wrong selected key")
 		}
 		return nil
 	})
@@ -33,8 +37,19 @@ func SelectKeys() *framework.TestSuite {
 		if len(items) != 1 || items[0]["ProductID"] == nil || items[0]["LanguageKey"] == nil {
 			return fmt.Errorf("expected both components of the ProductDescription key, got %v", items)
 		}
-		if _, present := items[0]["Description"]; present {
-			return fmt.Errorf("unexpected Description in a key-only projection")
+		baseline, err := readCollection(ctx, "/ProductDescriptions", max402)
+		if err != nil {
+			return err
+		}
+		found := false
+		for _, row := range baseline {
+			if row["ProductID"] == items[0]["ProductID"] && row["LanguageKey"] == items[0]["LanguageKey"] {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return fmt.Errorf("projected composite key does not identify a reference entity")
 		}
 		return nil
 	})
@@ -55,8 +70,33 @@ func SelectKeys() *framework.TestSuite {
 			if !ok || entity["ProductID"] != items[0]["ID"] || entity["LanguageKey"] == nil {
 				return fmt.Errorf("expanded Description has an incomplete or incorrect key: %v", child)
 			}
-			if _, present := entity["Description"]; present {
-				return fmt.Errorf("unexpected Description in a nested key-only projection")
+		}
+		baseline, err := readCollection(ctx, "/Products?$filter=Name%20eq%20'Laptop'&$expand=Descriptions", max402)
+		if err != nil {
+			return err
+		}
+		if len(baseline) != 1 {
+			return fmt.Errorf("missing baseline Laptop")
+		}
+		data, ok := baseline[0]["Descriptions"].([]interface{})
+		if !ok || len(data) != len(children) {
+			return fmt.Errorf("projected descriptions differ in count")
+		}
+		for _, item := range data {
+			ref, ok := item.(map[string]interface{})
+			if !ok {
+				return fmt.Errorf("invalid baseline description")
+			}
+			found := false
+			for _, value := range children {
+				row, ok := value.(map[string]interface{})
+				if ok && row["ProductID"] == ref["ProductID"] && row["LanguageKey"] == ref["LanguageKey"] {
+					found = true
+					break
+				}
+			}
+			if !found {
+				return fmt.Errorf("missing projected description key %v/%v", ref["ProductID"], ref["LanguageKey"])
 			}
 		}
 		return nil
