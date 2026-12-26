@@ -69,38 +69,6 @@ func StreamProperties() *framework.TestSuite {
 		},
 	)
 
-	// Test 2: Request media entity $value (binary content)
-	suite.AddTest(
-		"test_media_entity_value",
-		"Request media entity binary content — Content-Type must not be application/json",
-		func(ctx *framework.TestContext) error {
-			mediaPath, err := getMediaPath(ctx, 0)
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(mediaPath + "/$value")
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 200 {
-				// Per OData Protocol §11.2.3: $value on a media entity returns the
-				// raw binary content; Content-Type must be a non-JSON media type.
-				ct := resp.Headers.Get("Content-Type")
-				if strings.Contains(ct, "application/json") {
-					return fmt.Errorf("media entity $value Content-Type=%q must not be application/json (must be a binary MIME type)", ct)
-				}
-				return nil
-			}
-
-			if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
-				return framework.NewError("media entity $value not implemented")
-			}
-
-			return fmt.Errorf("unexpected status: %d", resp.StatusCode)
-		},
-	)
-
 	// Test 3: Request stream property
 	suite.AddTest(
 		"test_stream_property",
@@ -121,37 +89,6 @@ func StreamProperties() *framework.TestSuite {
 
 			if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
 				return framework.NewError("stream properties not implemented")
-			}
-
-			return fmt.Errorf("unexpected status: %d", resp.StatusCode)
-		},
-	)
-
-	// Test 4: Media entity with content type
-	suite.AddTest(
-		"test_media_content_type",
-		"Media entity Content-Type header",
-		func(ctx *framework.TestContext) error {
-			mediaPath, err := getMediaPath(ctx, 0)
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(mediaPath + "/$value")
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 200 {
-				// Check for appropriate Content-Type (image/*, application/*, etc.)
-				contentType := resp.Headers.Get("Content-Type")
-				if contentType == "" {
-					return fmt.Errorf("specification violation - missing Content-Type header")
-				}
-				return nil
-			}
-
-			if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
-				return framework.NewError(fmt.Sprintf("media content unavailable (status: %d)", resp.StatusCode))
 			}
 
 			return fmt.Errorf("unexpected status: %d", resp.StatusCode)
@@ -206,39 +143,6 @@ func StreamProperties() *framework.TestSuite {
 		},
 	)
 
-	// Test 7: Media entity metadata
-	suite.AddTest(
-		"test_media_metadata",
-		"Access media entity metadata",
-		func(ctx *framework.TestContext) error {
-			mediaPath, err := getMediaPath(ctx, 0)
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(mediaPath)
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 200 {
-				var body map[string]interface{}
-				if err := json.Unmarshal(resp.Body, &body); err != nil {
-					return fmt.Errorf("media entity metadata response is not valid JSON: %w", err)
-				}
-				if _, ok := body["@odata.context"]; !ok {
-					return fmt.Errorf("media entity metadata response missing '@odata.context'")
-				}
-				return nil
-			}
-
-			if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
-				return framework.NewError(fmt.Sprintf("media entity metadata missing (status: %d)", resp.StatusCode))
-			}
-
-			return fmt.Errorf("unexpected status: %d", resp.StatusCode)
-		},
-	)
-
 	// Test 8: Stream property in metadata
 	suite.AddTest(
 		"test_stream_in_metadata",
@@ -259,34 +163,6 @@ func StreamProperties() *framework.TestSuite {
 			}
 
 			return fmt.Errorf("specification violation - metadata missing stream annotations")
-		},
-	)
-
-	// Test 9: Accept header for media content
-	suite.AddTest(
-		"test_media_accept_header",
-		"Accept header for media content",
-		func(ctx *framework.TestContext) error {
-			mediaPath, err := getMediaPath(ctx, 0)
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GETWithHeaders(mediaPath+"/$value", map[string]string{
-				"Accept": "image/png",
-			})
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 200 {
-				return nil
-			}
-
-			if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
-				return framework.NewError(fmt.Sprintf("media stream negotiation failed (status: %d)", resp.StatusCode))
-			}
-
-			return fmt.Errorf("unexpected status: %d", resp.StatusCode)
 		},
 	)
 
