@@ -2,6 +2,7 @@ package v4_0
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
@@ -34,12 +35,8 @@ func HeaderLocation() *framework.TestSuite {
 				return err
 			}
 
-			if createResp.StatusCode != 201 && createResp.StatusCode != 200 {
-				// Skip if creation fails due to validation
-				if createResp.StatusCode == 400 {
-					return framework.NewError("Entity creation validation error (likely schema mismatch)")
-				}
-				return framework.NewError("Entity creation not supported or failed")
+			if err := ctx.AssertStatusCode(createResp, 201); err != nil {
+				return err
 			}
 
 			// OData v4 requires Location header in 201 responses
@@ -47,22 +44,39 @@ func HeaderLocation() *framework.TestSuite {
 			if location == "" {
 				return fmt.Errorf("Location header is required for 201 responses per OData v4 spec")
 			}
-			if !strings.Contains(location, "Products") {
-				return fmt.Errorf("Location header should contain entity URL, got: %s", location)
-			}
 
 			var created map[string]interface{}
 			if err := ctx.GetJSON(createResp, &created); err != nil {
 				return fmt.Errorf("failed to parse created entity: %w", err)
 			}
-			createdID, _ := created["ID"].(string)
+			createdID, err := parseEntityID(created["ID"])
+			if err != nil {
+				return err
+			}
 
 			// Dereference the Location header — a URL that merely contains the
 			// substring "Products" (even garbage text) would otherwise pass;
 			// it must actually resolve back to the entity that was created.
-			path := strings.TrimPrefix(location, ctx.ServerURL())
-			if path == location {
-				return fmt.Errorf("Location header %q is not rooted at this service's base URL %q", location, ctx.ServerURL())
+			base, err := url.Parse(ctx.ServerURL())
+			if err != nil {
+				return err
+			}
+			requestURL, err := url.Parse(ctx.ServerURL() + "/Products")
+			if err != nil {
+				return err
+			}
+			reference, err := url.Parse(location)
+			if err != nil {
+				return err
+			}
+			target := requestURL.ResolveReference(reference)
+			prefix := strings.TrimSuffix(base.EscapedPath(), "/")
+			if target.Scheme != base.Scheme || target.Host != base.Host || !strings.HasPrefix(target.EscapedPath(), prefix+"/") {
+				return fmt.Errorf("Location does not identify a resource in the reference service")
+			}
+			path := strings.TrimPrefix(target.EscapedPath(), prefix)
+			if target.RawQuery != "" {
+				path += "?" + target.RawQuery
 			}
 
 			getResp, err := ctx.GET(path)
@@ -78,7 +92,7 @@ func HeaderLocation() *framework.TestSuite {
 				return fmt.Errorf("failed to parse entity fetched via Location header: %w", err)
 			}
 			fetchedID, _ := fetched["ID"].(string)
-			if createdID != "" && fetchedID != createdID {
+			if fetchedID != createdID {
 				return fmt.Errorf("Location header resolved to a different entity: created ID=%q, fetched ID=%q", createdID, fetchedID)
 			}
 

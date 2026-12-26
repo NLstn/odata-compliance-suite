@@ -39,32 +39,6 @@ func PreferenceIncludeAnnotations() *framework.TestSuite {
 	)
 
 	suite.AddTest(
-		"test_include_annotations_preference_applied_echoed",
-		"If Preference-Applied is returned it must include odata.include-annotations",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products?$top=3",
-				framework.Header{Key: "Prefer", Value: `odata.include-annotations="*"`})
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode < http.StatusOK || resp.StatusCode >= 300 {
-				return framework.NewError(fmt.Sprintf("expected 2xx, got %d", resp.StatusCode))
-			}
-
-			// Per OData Protocol §8.2.8, servers SHOULD (not MUST) include Preference-Applied.
-			// If the header is present, it must acknowledge the honored preference.
-			applied := resp.Headers.Get("Preference-Applied")
-			if applied != "" && !strings.Contains(applied, "odata.include-annotations") {
-				return framework.NewError(fmt.Sprintf(
-					"Preference-Applied present but does not include odata.include-annotations, got %q", applied))
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
 		"test_include_annotations_exclude_all_accepted",
 		"Prefer: odata.include-annotations=\"-*\" is accepted (suppress all annotations)",
 		func(ctx *framework.TestContext) error {
@@ -138,18 +112,34 @@ func PreferenceIncludeAnnotations() *framework.TestSuite {
 				return framework.NewError(fmt.Sprintf("expected 200, got %d", resp.StatusCode))
 			}
 
-			if resp.StatusCode == http.StatusOK {
-				applied := resp.Headers.Get("Preference-Applied")
-				if applied == "" {
-					return framework.NewError("Preference-Applied must be set on entity read with include-annotations")
-				}
-				if !strings.Contains(applied, "odata.include-annotations") {
-					return framework.NewError(fmt.Sprintf(
-						"Preference-Applied must contain odata.include-annotations, got %q", applied))
-				}
+			// A service MAY ignore this hint. If it acknowledges the preference,
+			// the echoed filter may differ from the requested value.
+			applied := resp.Headers.Get("Preference-Applied")
+			if applied != "" && !strings.Contains(strings.ToLower(applied), "odata.include-annotations") {
+				return fmt.Errorf("unexpected applied preference: %q", applied)
+			}
+			if err := ctx.AssertJSONField(resp, "ID"); err != nil {
+				return err
 			}
 
 			return nil
+		},
+	)
+
+	suite.AddTest(
+		"test_include_annotations_conflicting_identifier_no_exception",
+		"Conflicting include/exclude of the same term must not cause an exception",
+		func(ctx *framework.TestContext) error {
+			resp, err := ctx.GET("/Products?$top=1",
+				framework.Header{Key: "OData-MaxVersion", Value: "4.0"},
+				framework.Header{Key: "Prefer", Value: `odata.include-annotations="Org.OData.Core.V1.Description,-Org.OData.Core.V1.Description"`})
+			if err != nil {
+				return err
+			}
+			if err := ctx.AssertStatusCode(resp, 200); err != nil {
+				return err
+			}
+			return ctx.AssertJSONField(resp, "value")
 		},
 	)
 

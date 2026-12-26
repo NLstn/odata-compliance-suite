@@ -17,28 +17,6 @@ func PreferenceAllowEntityReferences() *framework.TestSuite {
 	)
 
 	suite.AddTest(
-		"test_allow_entityreferences_accepted_on_collection",
-		"Prefer: odata.allow-entityreferences is accepted on collection reads",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products?$top=3",
-				framework.Header{Key: "Prefer", Value: "odata.allow-entityreferences"})
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode < http.StatusOK || resp.StatusCode >= 300 {
-				return framework.NewError(fmt.Sprintf("expected 2xx, got %d", resp.StatusCode))
-			}
-
-			if err := ctx.AssertJSONField(resp, "value"); err != nil {
-				return framework.NewError(fmt.Sprintf("response must be a valid collection payload: %v", err))
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
 		"test_allow_entityreferences_preference_applied_echoed",
 		"Preference-Applied echoes odata.allow-entityreferences when honored",
 		func(ctx *framework.TestContext) error {
@@ -52,6 +30,9 @@ func PreferenceAllowEntityReferences() *framework.TestSuite {
 				return framework.NewError(fmt.Sprintf("expected 2xx, got %d", resp.StatusCode))
 			}
 
+			if err := ctx.AssertJSONField(resp, "value"); err != nil {
+				return err
+			}
 			applied := resp.Headers.Get("Preference-Applied")
 			if applied == "" {
 				// Server may choose not to honor the preference — that is spec-compliant.
@@ -72,15 +53,21 @@ func PreferenceAllowEntityReferences() *framework.TestSuite {
 		"test_allow_entityreferences_accepted_on_entity_read",
 		"Prefer: odata.allow-entityreferences is accepted on individual entity reads",
 		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products(1)",
+			path, err := firstEntityPath(ctx, "Products")
+			if err != nil {
+				return err
+			}
+			resp, err := ctx.GET(path,
 				framework.Header{Key: "Prefer", Value: "odata.allow-entityreferences"})
 			if err != nil {
 				return err
 			}
 
-			// 404 is acceptable when no product with ID 1 exists; we just need the server to not error on the preference.
-			if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNotFound {
-				return framework.NewError(fmt.Sprintf("expected 200 or 404, got %d", resp.StatusCode))
+			if err := ctx.AssertStatusCode(resp, 200); err != nil {
+				return err
+			}
+			if err := ctx.AssertJSONField(resp, "ID"); err != nil {
+				return err
 			}
 
 			return nil

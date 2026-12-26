@@ -2,128 +2,91 @@ package v4_0
 
 import (
 	"fmt"
-	"strings"
+	"net/url"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
 )
 
-// HeaderODataEntityId creates the 8.2.3 OData-EntityId Header test suite
+// HeaderODataEntityId covers Protocol §8.3.3: the header is mandatory on a
+// 204 create/upsert response, not on all successful creates.
 func HeaderODataEntityId() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.3 OData-EntityId Header",
-		"Tests OData-EntityId header in responses for created entities.",
+		"Verify the entity-id when present and require it on a 204 create response.",
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Header_OData-EntityId",
 	)
-
-	// dereferenceEntityID resolves an OData-EntityId (or Location) header value
-	// and confirms it identifies wantID, rather than merely containing the
-	// entity-set name as a substring.
-	dereferenceEntityID := func(ctx *framework.TestContext, headerName, headerValue, wantID string) error {
-		if headerValue == "" {
-			return fmt.Errorf("%s header missing", headerName)
+	check := func(ctx *framework.TestContext, preferMinimal bool) error {
+		name := "EntityId Ordinary Fixture"
+		if preferMinimal {
+			name = "EntityId Minimal Fixture"
 		}
-		if !strings.Contains(headerValue, "Products") {
-			return fmt.Errorf("%s=%q should contain entity set name 'Products'", headerName, headerValue)
-		}
-		path := strings.TrimPrefix(headerValue, ctx.ServerURL())
-		if path == headerValue {
-			return fmt.Errorf("%s %q is not rooted at this service's base URL %q", headerName, headerValue, ctx.ServerURL())
-		}
-		getResp, err := ctx.GET(path)
+		payload, err := buildProductPayload(ctx, name, 55.00)
 		if err != nil {
 			return err
 		}
-		if err := ctx.AssertStatusCode(getResp, 200); err != nil {
-			return fmt.Errorf("%s does not resolve to the created entity: %w", headerName, err)
+		headers := []framework.Header{{Key: "OData-MaxVersion", Value: "4.0"}, {Key: "OData-Version", Value: "4.0"}}
+		if preferMinimal {
+			headers = append(headers, framework.Header{Key: "Prefer", Value: "return=minimal"})
 		}
-		var fetched map[string]interface{}
-		if err := ctx.GetJSON(getResp, &fetched); err != nil {
-			return fmt.Errorf("failed to parse entity fetched via %s: %w", headerName, err)
+		resp, err := ctx.POST("/Products", payload, headers...)
+		if err != nil {
+			return err
 		}
-		fetchedID, _ := fetched["ID"].(string)
-		if fetchedID != wantID {
-			return fmt.Errorf("%s resolved to a different entity: created ID=%q, fetched ID=%q", headerName, wantID, fetchedID)
+		if resp.StatusCode != 201 && !(preferMinimal && resp.StatusCode == 204) {
+			return fmt.Errorf("create returned %d (want 201 or, for return=minimal, 204)", resp.StatusCode)
+		}
+		if resp.StatusCode == 204 && len(resp.Body) != 0 {
+			return fmt.Errorf("204 create response must have an empty body")
+		}
+		// Confirm that the fixture was actually created independently of the
+		// optional header and without following an arbitrary header URL.
+		query := "/Products?$filter=" + url.QueryEscape("Name eq '"+name+"'")
+		read, err := ctx.GET(query, headers[0])
+		if err != nil {
+			return err
+		}
+		if err := ctx.AssertStatusCode(read, 200); err != nil {
+			return err
+		}
+		products, err := ctx.ParseEntityCollection(read)
+		if err != nil || len(products) != 1 {
+			return fmt.Errorf("expected exactly one created fixture, got %d: %v", len(products), err)
+		}
+		wantID, err := parseEntityID(products[0]["ID"])
+		if err != nil {
+			return err
+		}
+		entityID := resp.Headers.Get("OData-EntityId")
+		if entityID == "" {
+			if resp.StatusCode == 204 {
+				return fmt.Errorf("204 create response requires OData-EntityId")
+			}
+			return nil
+		}
+		// The protocol allows opaque IDs; $entity is the resolution endpoint
+		// instead of assuming they are directly dereferenceable URLs.
+		resolved, err := ctx.GET("/$entity?$id="+url.QueryEscape(entityID), headers[0])
+		if err != nil {
+			return err
+		}
+		if err := ctx.AssertStatusCode(resolved, 200); err != nil {
+			return err
+		}
+		var entity map[string]interface{}
+		if err := ctx.GetJSON(resolved, &entity); err != nil {
+			return err
+		}
+		gotID, err := parseEntityID(entity["ID"])
+		if err != nil || gotID != wantID || entity["Name"] != name {
+			return fmt.Errorf("OData-EntityId resolved to wrong fixture: %q, want %q (%v)", gotID, wantID, err)
 		}
 		return nil
 	}
-
-	suite.AddTest(
-		"test_odata_entityid_header",
-		"OData-EntityId header is present on 201 and resolves to the created entity",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildProductPayload(ctx, "EntityId Test", 99.99)
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.POST("/Products", payload)
-			if err != nil {
-				return err
-			}
-			// A plain create (no Prefer header) must succeed with 201; a server
-			// returning anything else here is a regression, not something to
-			// silently skip past.
-			if err := ctx.AssertStatusCode(resp, 201); err != nil {
-				return err
-			}
-
-			var created map[string]interface{}
-			if err := ctx.GetJSON(resp, &created); err != nil {
-				return fmt.Errorf("failed to parse created entity: %w", err)
-			}
-			createdID, err := parseEntityID(created["ID"])
-			if err != nil {
-				return err
-			}
-
-			entityId := resp.Headers.Get("OData-EntityId")
-			return dereferenceEntityID(ctx, "OData-EntityId", entityId, createdID)
-		},
-	)
-
-	suite.AddTest(
-		"test_odata_entityid_header_return_minimal",
-		"OData-EntityId header is present and resolves to the created entity when Prefer: return=minimal is honored",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildProductPayload(ctx, "EntityId Minimal Test", 55.00)
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.POST("/Products", payload,
-				framework.Header{Key: "Prefer", Value: "return=minimal"})
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode != 200 && resp.StatusCode != 201 && resp.StatusCode != 204 {
-				return fmt.Errorf("expected a successful creation status (200/201/204), got %d", resp.StatusCode)
-			}
-
-			// Regardless of whether return=minimal was honored (a service may
-			// signal that either via 204 No Content or via 201 Created with an
-			// empty body plus Preference-Applied — see 8.2.8_header_prefer.go
-			// for the same distinction confirmed against this reference
-			// server), OData-EntityId must be present per §8.2.8.7.
-			entityId := resp.Headers.Get("OData-EntityId")
-			if entityId == "" {
-				return framework.NewError("OData-EntityId header must be present on a successful create response (§8.2.8.7), regardless of whether return=minimal was honored")
-			}
-
-			// When the preference was honored, the body is empty, so the only
-			// way to know which entity was created is the header itself —
-			// dereference it and require it to actually resolve.
-			if !strings.Contains(entityId, "Products") {
-				return fmt.Errorf("OData-EntityId=%q should reference the Products entity set", entityId)
-			}
-			path := strings.TrimPrefix(entityId, ctx.ServerURL())
-			if path == entityId {
-				return fmt.Errorf("OData-EntityId %q is not rooted at this service's base URL %q", entityId, ctx.ServerURL())
-			}
-			getResp, err := ctx.GET(path)
-			if err != nil {
-				return err
-			}
-			return ctx.AssertStatusCode(getResp, 200)
-		},
-	)
-
+	suite.AddTest("test_odata_entityid_header", "Optional OData-EntityId on 201 identifies the created entity", func(ctx *framework.TestContext) error {
+		return check(ctx, false)
+	})
+	suite.AddTest("test_odata_entityid_header_return_minimal", "OData-EntityId is required on 204 and identifies the created entity", func(ctx *framework.TestContext) error {
+		return check(ctx, true)
+	})
 	return suite
 }

@@ -1,7 +1,8 @@
 package v4_0
 
 import (
-	"strings"
+	"fmt"
+	"mime"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
 )
@@ -15,85 +16,28 @@ func ResponseHeaders() *framework.TestSuite {
 	)
 
 	suite.AddTest(
-		"test_content_type_present",
-		"Response includes Content-Type header",
+		"test_projected_collection_response_headers",
+		"A 4.0 projected collection has the required headers and a valid representation",
 		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
+			resp, err := ctx.GET("/Products?$top=1&$select=ID",
+				framework.Header{Key: "OData-MaxVersion", Value: "4.0"})
 			if err != nil {
 				return err
 			}
-
-			contentType := resp.Headers.Get("Content-Type")
-			if contentType == "" {
-				return framework.NewError("Response must include Content-Type header")
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"test_odata_version_present",
-		"Response includes OData-Version header",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
-			if err != nil {
+			if err := ctx.AssertStatusCode(resp, 200); err != nil {
 				return err
 			}
-
-			odataVersion := resp.Headers.Get("OData-Version")
-			if odataVersion == "" {
-				return framework.NewError("Response should include OData-Version header")
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"test_odata_version_value",
-		"OData-Version is exactly 4.0 or 4.01",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
-			if err != nil {
+			if err := ctx.AssertHeader(resp, "OData-Version", "4.0"); err != nil {
 				return err
 			}
-
-			odataVersion := resp.Headers.Get("OData-Version")
-			if odataVersion == "" {
-				return framework.NewError("OData-Version header missing")
+			media, _, err := mime.ParseMediaType(resp.Headers.Get("Content-Type"))
+			if err != nil || media != "application/json" {
+				return fmt.Errorf("invalid projected collection Content-Type: %q", resp.Headers.Get("Content-Type"))
 			}
-
-			// Strictly validate OData-Version format - must be exactly "4.0" or "4.01"
-			// Trim whitespace for comparison
-			odataVersion = strings.TrimSpace(odataVersion)
-			if odataVersion != "4.0" && odataVersion != "4.01" {
-				return framework.NewError("OData-Version must be exactly '4.0' or '4.01' (got: '" + odataVersion + "')")
+			items, err := ctx.ParseEntityCollection(resp)
+			if err != nil || len(items) != 1 || items[0]["ID"] == nil {
+				return fmt.Errorf("expected one projected fixture entity: %v", err)
 			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"test_content_type_charset",
-		"Content-Type includes appropriate format",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
-			if err != nil {
-				return err
-			}
-
-			contentType := resp.Headers.Get("Content-Type")
-			if contentType == "" {
-				return framework.NewError("Content-Type header missing")
-			}
-
-			// Should contain application/json
-			if !strings.Contains(strings.ToLower(contentType), "application/json") {
-				return framework.NewError("Content-Type should be application/json")
-			}
-
 			return nil
 		},
 	)

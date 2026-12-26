@@ -1,7 +1,10 @@
 package v4_0
 
 import (
+	"fmt"
 	"net/http"
+	"strconv"
+	"strings"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
 )
@@ -14,79 +17,58 @@ func AsynchronousRequests() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Asynchronous_Requests",
 	)
 
-	// Test 1: Prefer respond-async header is accepted
-	suite.AddTest(
-		"test_async_header_accepted",
-		"Prefer: respond-async header is accepted",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products", framework.Header{Key: "Prefer", Value: "respond-async"})
-			if err != nil {
-				return err
+	check := func(ctx *framework.TestContext, resp *framework.HTTPResponse, synchronousStatus int) error {
+		switch resp.StatusCode {
+		case synchronousStatus:
+			return nil // The client preference is optional.
+		case http.StatusAccepted:
+			if resp.Headers.Get("Location") == "" {
+				return fmt.Errorf("202 async response requires a status-monitor Location")
 			}
-
-			// Should return either 200 (sync) or 202 (async)
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return ctx.AssertStatusCode(resp, 202)
-			}
-
-			return nil
-		},
-	)
-
-	// Test 2: Async POST request
-	suite.AddTest(
-		"test_async_post",
-		"Async POST request returns 201 (sync) or 202 (async) with Location header",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildProductPayload(ctx, "Async Test Product", 99.99)
-			if err != nil {
-				return err
-			}
-
-			resp, err := ctx.POST("/Products", payload,
-				framework.Header{Key: "Content-Type", Value: "application/json"},
-				framework.Header{Key: "Prefer", Value: "respond-async"})
-			if err != nil {
-				return err
-			}
-
-			// 201 = processed synchronously; 202 = asynchronous, per §13.1.
-			if resp.StatusCode == 201 {
-				return nil
-			}
-			if resp.StatusCode == 202 {
-				// Per OData Protocol §13.1: async 202 MUST include Location header.
-				location := resp.Headers.Get("Location")
-				if location == "" {
-					return framework.NewError("202 async response MUST include Location header (OData Protocol §13.1)")
-				}
-				return nil
-			}
-			return framework.NewError("expected 201 (sync) or 202 (async), got " + http.StatusText(resp.StatusCode))
-		},
-	)
-
-	// Test 3: Check for Location header on 202 response
-	suite.AddTest(
-		"test_async_location_header",
-		"202 response includes Location header",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products", framework.Header{Key: "Prefer", Value: "respond-async"})
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 202 {
-				location := resp.Headers.Get("Location")
-				if location == "" {
-					return framework.NewError("202 response missing Location header")
+			found := false
+			for _, applied := range strings.Split(resp.Headers.Get("Preference-Applied"), ",") {
+				if strings.EqualFold(strings.TrimSpace(applied), "respond-async") {
+					found = true
 				}
 			}
-
-			// If not 202, service processed synchronously which is also valid
+			if !found {
+				return fmt.Errorf("202 async response requires Preference-Applied: respond-async")
+			}
+			if retryAfter := strings.TrimSpace(resp.Headers.Get("Retry-After")); retryAfter != "" {
+				if _, err := strconv.ParseUint(retryAfter, 10, 64); err != nil {
+					return fmt.Errorf("OData 4.0 Retry-After must be a nonnegative delay in seconds: %q", retryAfter)
+				}
+			}
 			return nil
-		},
-	)
-
+		default:
+			return fmt.Errorf("expected %d or 202, got %d", synchronousStatus, resp.StatusCode)
+		}
+	}
+	suite.AddTest("test_async_header_accepted",
+		"GET may be synchronous or 202 with required async headers and valid optional Retry-After", func(ctx *framework.TestContext) error {
+			resp, err := ctx.GET("/Products", framework.Header{Key: "Prefer", Value: "respond-async"}, framework.Header{Key: "OData-MaxVersion", Value: "4.0"})
+			if err != nil {
+				return err
+			}
+			if err := check(ctx, resp, 200); err != nil {
+				return err
+			}
+			if resp.StatusCode == 200 {
+				return ctx.AssertJSONField(resp, "value")
+			}
+			return nil
+		})
+	suite.AddTest("test_async_post",
+		"POST may be synchronous or 202 with required async headers", func(ctx *framework.TestContext) error {
+			payload, err := buildProductPayload(ctx, "Async Header Fixture", 99.99)
+			if err != nil {
+				return err
+			}
+			resp, err := ctx.POST("/Products", payload, framework.Header{Key: "Prefer", Value: "respond-async"}, framework.Header{Key: "OData-MaxVersion", Value: "4.0"})
+			if err != nil {
+				return err
+			}
+			return check(ctx, resp, 201)
+		})
 	return suite
 }

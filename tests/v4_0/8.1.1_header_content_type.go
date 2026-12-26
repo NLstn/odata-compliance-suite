@@ -22,7 +22,13 @@ func HeaderContentType() *framework.TestSuite {
 		return firstEntityPath(ctx, "Products")
 	}
 
-	assertJSONContentType := func(resp *framework.HTTPResponse) error {
+	assertJSONContentType := func(ctx *framework.TestContext, resp *framework.HTTPResponse) error {
+		if err := ctx.AssertStatusCode(resp, 200); err != nil {
+			return err
+		}
+		if !ctx.IsValidJSON(resp) {
+			return fmt.Errorf("expected a nonempty JSON representation")
+		}
 		contentType := resp.Headers.Get("Content-Type")
 		if contentType == "" {
 			return framework.NewError("Content-Type header is missing")
@@ -50,7 +56,7 @@ func HeaderContentType() *framework.TestSuite {
 			if err != nil {
 				return err
 			}
-			return assertJSONContentType(resp)
+			return assertJSONContentType(ctx, resp)
 		},
 	)
 
@@ -64,9 +70,12 @@ func HeaderContentType() *framework.TestSuite {
 				return err
 			}
 
+			if err := ctx.AssertStatusCode(resp, 200); err != nil {
+				return err
+			}
 			contentType := resp.Headers.Get("Content-Type")
-
-			if !strings.Contains(contentType, "application/xml") {
+			media, _, err := mime.ParseMediaType(contentType)
+			if err != nil || media != "application/xml" {
 				return framework.NewError(fmt.Sprintf("Expected application/xml, got: %s", contentType))
 			}
 
@@ -84,7 +93,7 @@ func HeaderContentType() *framework.TestSuite {
 				return err
 			}
 
-			return assertJSONContentType(resp)
+			return assertJSONContentType(ctx, resp)
 		},
 	)
 
@@ -101,7 +110,7 @@ func HeaderContentType() *framework.TestSuite {
 				return err
 			}
 
-			return assertJSONContentType(resp)
+			return assertJSONContentType(ctx, resp)
 		},
 	)
 

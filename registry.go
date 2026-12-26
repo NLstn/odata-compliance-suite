@@ -808,6 +808,13 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 	// Register v4.01 tests
 	if selectedVersion == "all" || selectedVersion == "4.01" {
 		testSuites = append(testSuites, TestSuiteInfo{
+			Name:             "8.2.1_header_accept_4_01",
+			Version:          "4.01",
+			Suite:            v4_01.HeaderAccept,
+			ConformanceLevel: framework.LevelMinimal,
+			Feature:          "HTTP Protocol",
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
 			Name:    "8.2.6_header_odata_version",
 			Version: "4.01",
 			Suite:   v4_01.HeaderODataVersion,
@@ -941,6 +948,10 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	if selectedVersion == "all" || selectedVersion == "4.02" {
 		testSuites = append(testSuites,
+			TestSuiteInfo{
+				Name: "8.2.1_header_accept_4_02", Version: "4.02", Suite: v4_02.HeaderAccept,
+				ConformanceLevel: framework.LevelMinimal, Feature: "HTTP Protocol",
+			},
 			TestSuiteInfo{
 				Name: "5.1_protocol_versioning_4_02", Version: "4.02", Suite: v4_02.ProtocolVersioning,
 				ConformanceLevel: framework.LevelMinimal, Feature: "HTTP Protocol",
