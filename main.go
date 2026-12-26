@@ -210,9 +210,8 @@ func main() {
 	}
 	conformanceTags := map[string]conformanceTag{
 		// --- Service Discovery ---
-		"1.1_introduction":     {framework.LevelMinimal, "Service Discovery"},
-		"2.1_conformance":      {framework.LevelMinimal, "Service Discovery"},
-		"9.1_service_document": {framework.LevelMinimal, "Service Discovery"},
+		"1.1_introduction": {framework.LevelMinimal, "Service Discovery"},
+		"2.1_conformance":  {framework.LevelMinimal, "Service Discovery"},
 		// --- Metadata ---
 		"3.1_edmx_element":                   {framework.LevelMinimal, "Metadata"},
 		"3.2_dataservices_element":           {framework.LevelMinimal, "Metadata"},

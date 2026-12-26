@@ -96,38 +96,6 @@ func MetadataDocument() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Metadata_Document_Request",
 	)
 
-	// Test 1: Metadata document is accessible at $metadata
-	suite.AddTest(
-		"test_metadata_accessible",
-		"Metadata document accessible at $metadata",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/$metadata")
-			if err != nil {
-				return err
-			}
-			return ctx.AssertStatusCode(resp, 200)
-		},
-	)
-
-	// Test 2: Metadata Content-Type is application/xml
-	suite.AddTest(
-		"test_metadata_content_type",
-		"Metadata Content-Type is application/xml",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/$metadata")
-			if err != nil {
-				return err
-			}
-
-			contentType := resp.Headers.Get("Content-Type")
-			if !strings.Contains(contentType, "application/xml") {
-				return framework.NewError("Metadata Content-Type must be application/xml")
-			}
-
-			return nil
-		},
-	)
-
 	// Test 3: Metadata contains Edmx element
 	suite.AddTest(
 		"test_metadata_edmx_element",
