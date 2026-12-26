@@ -16,7 +16,7 @@ func LambdaOperators() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.9 Lambda Operators (any, all)",
 		"Tests lambda operators for collection navigation and filtering",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_LambdaOperators",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc444868730",
 	)
 	RegisterLambdaOperatorsTests(suite)
 	return suite

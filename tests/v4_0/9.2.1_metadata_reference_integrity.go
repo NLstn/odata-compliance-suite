@@ -16,7 +16,7 @@ func MetadataReferenceIntegrity() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"9.2.1 Metadata Reference Integrity",
 		"Validates that CSDL entity-set, singleton, property, navigation, enum, and container references are internally consistent.",
-		"https://docs.oasis-open.org/odata/odata-csdl-xml/v4.0/odata-csdl-xml-v4.0.html#sec_CSDLElements",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752596",
 	)
 
 	suite.AddTest(

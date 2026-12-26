@@ -12,7 +12,7 @@ func DataServicesElement() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"3.2 Element edmx:DataServices",
 		"Validates the edmx:DataServices element contains one or more edm:Schema elements according to the OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752502",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Element_edmx:DataServices",
 	)
 
 	// Test: Validate complete edmx:DataServices element structure

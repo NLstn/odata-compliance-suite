@@ -13,7 +13,7 @@ func EnumTypes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.3 Enumeration Types",
 		"Validates handling of enumeration types including filtering, selecting, ordering, and enum operations.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_EnumerationType",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Enumeration_Type",
 	)
 
 	suite.AddTest(

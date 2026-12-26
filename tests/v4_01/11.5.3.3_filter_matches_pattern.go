@@ -17,7 +17,7 @@ func MatchesPatternFilter() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.5.3.3 matchesPattern filter function (OData v4.01)",
 		"Validates the OData v4.01 matchesPattern(field,pattern) filter function for POSIX ERE regex matching",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_matchesPattern",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_matchesPattern",
 	)
 
 	// Test 1: Basic matchesPattern with anchored pattern (4.01 negotiated)

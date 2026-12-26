@@ -13,7 +13,7 @@ func JSONFormat() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"10.1 JSON Format",
 		"Validates JSON format requirements for OData responses including entity representation, collections, metadata annotations, and proper JSON structure.",
-		"https://docs.oasis-open.org/odata/odata-json-format/v4.0/odata-json-format-v4.0.html",
+		"https://docs.oasis-open.org/odata/odata-json-format/v4.0/errata03/os/odata-json-format-v4.0-errata03-os-complete.html#_Toc453766622",
 	)
 
 	// Test 1: Collection response has 'value' property

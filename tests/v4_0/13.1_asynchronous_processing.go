@@ -13,7 +13,7 @@ func AsynchronousProcessing() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"13.1 Asynchronous Processing",
 		"Tests asynchronous request processing features including the Prefer: respond-async header, status monitor URLs, and proper async response patterns.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_AsynchronousRequests",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Asynchronous_Requests",
 	)
 
 	// Test 1: Service accepts Prefer: respond-async header

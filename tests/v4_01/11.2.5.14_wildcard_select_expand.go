@@ -12,7 +12,7 @@ func WildcardSelectExpand() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.14 Wildcard $select and $expand",
 		"Validates $select=* and $expand=* from the OData 4.0 URL conventions and their continued support by a 4.01 service under either response-version constraint.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptionselect",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_SystemQueryOptionselect",
 	)
 
 	// ---- $select=* tests ----

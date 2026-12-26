@@ -14,7 +14,7 @@ func QueryCompute() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.8 System Query Option $compute",
 		"Validates $compute query option for adding computed properties to query results according to OData v4.01 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_SystemQueryOptioncompute",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptioncompute",
 	)
 
 	suite.AddTest("test_compute_alias_filter_order_select", "Computed aliases in filter/orderby/select", func(ctx *framework.TestContext) error {

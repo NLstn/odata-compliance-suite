@@ -11,7 +11,7 @@ func HEADRequests() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.11 HEAD Requests",
 		"Validates HEAD requests for entities, collections, and documents as defined in OData v4.0 section 11.4.11.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_HEADRequests",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752283",
 	)
 	invalidProductPath := nonExistingEntityPath("Products")
 

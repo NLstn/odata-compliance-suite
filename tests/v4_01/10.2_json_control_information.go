@@ -15,7 +15,7 @@ func JSONControlInformation() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"10.2 OData 4.01 JSON Control Information",
 		"Validates ordering, collection identity, metadata suppression, and unknown annotation handling in OData 4.01 JSON payloads.",
-		"https://docs.oasis-open.org/odata/odata-json-format/v4.01/cs02/odata-json-format-v4.01-cs02.html#sec_ControlInformation",
+		"https://docs.oasis-open.org/odata/odata-json-format/v4.01/os/odata-json-format-v4.01-os.html#sec_ControlInformation",
 	)
 
 	suite.AddTest(

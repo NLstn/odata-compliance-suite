@@ -14,7 +14,7 @@ func CaseSensitivity() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.17 Case Sensitivity",
 		"Tests canonical OData 4.0 system query option syntax and rejection of unknown $-prefixed options.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_SystemQueryOptions",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_System_Query_Options",
 	)
 
 	v4Headers := []framework.Header{{Key: "OData-MaxVersion", Value: "4.0"}}

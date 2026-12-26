@@ -12,7 +12,7 @@ func DurationType() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.8 Duration Type",
 		"Tests handling of Edm.Duration primitive type using ISO 8601 duration format (e.g., P1DT2H30M for 1 day, 2 hours, 30 minutes).",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_PrimitiveTypes",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752517",
 	)
 
 	suite.AddTest(

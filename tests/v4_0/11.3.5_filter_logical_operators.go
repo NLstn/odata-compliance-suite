@@ -62,7 +62,7 @@ func FilterLogicalOperators() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.5 Logical Operators in $filter",
 		"Tests logical operators (and, or, not) in filter expressions",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_LogicalOperators",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc444868671",
 	)
 
 	// Test 1: AND operator

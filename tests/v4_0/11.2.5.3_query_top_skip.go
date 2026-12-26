@@ -13,7 +13,7 @@ func QueryTopSkip() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.3 System Query Options $top and $skip",
 		"Tests $top and $skip query options for paging according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_SystemQueryOptionstopandskip",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752362",
 	)
 	topCap := []framework.RequiredCapability{framework.Require(framework.CapTop, "Products")}
 	skipCap := []framework.RequiredCapability{framework.Require(framework.CapSkip, "Products")}

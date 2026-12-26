@@ -14,7 +14,7 @@ func Operations() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"12.1 Operations",
 		"Tests OData operations (actions and functions) including bound and unbound operations, parameter passing, and proper invocation syntax.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_Operations",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752307",
 	)
 
 	// Helper function to get product path for each test

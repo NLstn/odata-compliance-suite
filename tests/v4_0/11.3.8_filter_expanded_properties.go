@@ -13,7 +13,7 @@ func FilterExpandedProperties() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.8 Filter on Expanded Properties",
 		"Tests filtering entities based on properties of expanded navigation entities",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_ExpandSystemQueryOption",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc444868739",
 	)
 	RegisterFilterExpandedPropertiesTests(suite)
 	return suite

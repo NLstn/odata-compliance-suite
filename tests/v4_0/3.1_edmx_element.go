@@ -12,7 +12,7 @@ func EDMXElement() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"3.1 Element edmx:Edmx",
 		"Tests the root edmx:Edmx element of the CSDL XML document, validating its structure, attributes, and required namespace declarations according to the OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752501",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Element_edmx:Edmx",
 	)
 
 	// Test: Validate complete edmx:Edmx element structure

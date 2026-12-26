@@ -13,7 +13,7 @@ func PreferenceOmitValues() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.8.6 Preference omit-values",
 		"Checks the response and confirmation header when a service applies omit-values.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_Preferenceomitvalues",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_Preferenceomitvalues",
 	)
 
 	for _, value := range []string{"nulls", "defaults"} {

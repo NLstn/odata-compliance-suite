@@ -11,7 +11,7 @@ func Extensibility() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"6.1 Extensibility",
 		"Tests OData v4 extensibility features including support for instance annotations and proper handling of unknown elements.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_Extensibility",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Extensibility",
 	)
 
 	suite.AddTest(

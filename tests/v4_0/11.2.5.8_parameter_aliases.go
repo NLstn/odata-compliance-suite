@@ -12,7 +12,7 @@ func ParameterAliases() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.8 Parameter Aliases",
 		"Tests parameter alias support in system query options.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ParameterAliases",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374628",
 	)
 
 	suite.AddTest(

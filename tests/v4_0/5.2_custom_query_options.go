@@ -14,7 +14,7 @@ func CustomQueryOptions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.2 Custom Query Options",
 		"Validates that custom query options (not starting with $ or @) are accepted and do not interfere with system query option processing.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Custom_Query_Options",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Custom_Query_Options",
 	)
 
 	suite.AddTest(

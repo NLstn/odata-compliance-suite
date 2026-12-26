@@ -13,7 +13,7 @@ func DeltaLinks() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.8 Delta Links",
 		"Tests delta link support for tracking changes according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_RequestingChanges",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Delta_Links",
 	)
 
 	var currentToken string

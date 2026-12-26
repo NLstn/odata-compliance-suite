@@ -15,7 +15,7 @@ func KeyAsSegments() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"Key-As-Segments URL Convention",
 		"Validates optional key-as-segment URL addressing for entity and property access under both response-version constraints.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_KeyasSegmentConvention",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_KeyasSegmentConvention",
 	)
 	suite.RequiredCapabilities = []framework.RequiredCapability{
 		framework.Require(framework.CapKeyAsSegment, ""),

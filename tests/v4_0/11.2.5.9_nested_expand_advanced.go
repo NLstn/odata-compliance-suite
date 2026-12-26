@@ -18,7 +18,7 @@ func NestedExpandAdvanced() *framework.TestSuite {
 		"Tests complex nested $expand combinations: multiple simultaneous expands, single-entity navigation "+
 			"select field exclusion, top-level $select + nested $expand, edge cases ($top=0, $skip overflow), "+
 			"string functions in nested $filter, all options combined, and circular navigation expand.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_SystemQueryOptionexpand",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752359",
 	)
 
 	// Test 1: Multiple simultaneous $expand with different nested options on each

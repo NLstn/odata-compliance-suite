@@ -13,7 +13,7 @@ func ModifyRelationships() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.8 Modify Relationships",
 		"Tests modifying relationships between entities using $ref endpoints.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ManagingRelationships",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752303",
 	)
 
 	// Test 1: GET $ref returns reference URL

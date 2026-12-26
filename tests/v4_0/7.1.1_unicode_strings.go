@@ -11,7 +11,7 @@ func UnicodeStrings() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"7.1.1 Unicode and Internationalization",
 		"Tests handling of Unicode characters including multi-byte characters, emoji, international text, and proper URL encoding.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_LiteralDataValues",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc444868734",
 	)
 
 	suite.AddTest(

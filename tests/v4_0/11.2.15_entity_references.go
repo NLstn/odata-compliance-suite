@@ -13,7 +13,7 @@ func EntityReferences() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.15 Entity References",
 		"Tests $ref for retrieving and manipulating entity references instead of the full entity representation.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_AddressingReferences",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752345",
 	)
 
 	invalidProductPath := nonExistingEntityPath("Products")

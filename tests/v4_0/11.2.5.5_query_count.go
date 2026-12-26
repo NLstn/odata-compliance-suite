@@ -14,7 +14,7 @@ func QueryCount() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.5 System Query Option $count",
 		"Tests $count query option according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_SystemQueryOptioncount",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374632",
 	)
 
 	// Test 1: $count=true includes @odata.count and reports the true collection size

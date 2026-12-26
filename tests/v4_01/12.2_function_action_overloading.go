@@ -37,7 +37,7 @@ func FunctionActionOverloading() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"12.2 Function and Action Overloading",
 		"Validates function and action overload support where multiple functions or actions can share the same name but differ by binding parameter type or parameter count/types.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part3-csdl.html#sec_FunctionandActionOverloading",
+		"https://docs.oasis-open.org/odata/odata-csdl-xml/v4.01/os/odata-csdl-xml-v4.01-os.html#_Toc37318766",
 	)
 
 	var cachedMetadata *metadataDocument

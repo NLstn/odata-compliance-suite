@@ -11,7 +11,7 @@ func ServiceDocument() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"9.1 Service Document",
 		"Tests that the service document is properly formatted according to OData v4 specification, including required metadata, entity sets, and singletons.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ServiceDocument",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Service_Document_Request",
 	)
 
 	// Test 1: Service document should be accessible at root

@@ -13,7 +13,7 @@ func QueryExpand() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.6 System Query Option $expand",
 		"Tests $expand query option for expanding related entities according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_SystemQueryOptionexpand",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374621",
 	)
 
 	// Test 1: Basic $expand returns related entities inline

@@ -13,7 +13,7 @@ func ODataAnnotations() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"10.2 OData Annotations",
 		"Tests that required OData control information annotations are present in JSON responses.",
-		"https://docs.oasis-open.org/odata/odata-json-format/v4.0/os/odata-json-format-v4.0-os.html#_Toc372793052",
+		"https://docs.oasis-open.org/odata/odata-json-format/v4.0/errata03/os/odata-json-format-v4.0-errata03-os-complete.html#_Control_Information",
 	)
 
 	suite.AddTest(

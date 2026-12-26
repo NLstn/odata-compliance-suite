@@ -13,7 +13,7 @@ func NavigationPropertyOperations() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.6.1 Navigation Property Operations",
 		"Tests operations on navigation properties including accessing, filtering, and modifying.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_NavigationProperties",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Requesting_Related_Entities",
 	)
 
 	invalidProductPath := nonExistingEntityPath("Products")

@@ -13,7 +13,7 @@ func NavigationProperties() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"4.3 Navigation Properties",
 		"Tests navigation property definitions and relationships in metadata including relationship types, multiplicity, and partner properties.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_NavigationProperty",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Navigation_Property",
 	)
 
 	suite.AddTest(

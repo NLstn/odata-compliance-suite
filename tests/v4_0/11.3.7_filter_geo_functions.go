@@ -13,7 +13,7 @@ func FilterGeoFunctions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.7 Geospatial Functions in Filter",
 		"Tests geospatial functions (geo.distance, geo.length, geo.intersects) in filter expressions",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_GeospatialFunctions",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc444868726",
 	)
 	RegisterFilterGeoFunctionsTests(suite)
 	return suite

@@ -20,7 +20,7 @@ func StructuredTypes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"4.2 Structured Types",
 		"Tests that structured types (entity types and complex types) are properly composed of structural and navigation properties.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752515",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Structured_Types",
 	)
 
 	suite.AddTest(

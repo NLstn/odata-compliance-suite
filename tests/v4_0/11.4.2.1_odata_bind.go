@@ -11,7 +11,7 @@ func ODataBind() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.2.1 @odata.bind Annotation",
 		"Tests binding navigation properties using @odata.bind annotation according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_BindingaNavigationProperty",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374651",
 	)
 
 	// Test 1: POST with @odata.bind using relative URL

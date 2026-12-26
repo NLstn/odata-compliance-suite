@@ -15,7 +15,7 @@ func PrimitiveDataTypes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.1 Primitive Data Types",
 		"Validates handling of OData primitive data types in requests and responses including Edm.String, Edm.Int32, Edm.Decimal, etc.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_PrimitiveTypes",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752517",
 	)
 
 	suite.AddTest(

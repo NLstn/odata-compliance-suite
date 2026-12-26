@@ -13,7 +13,7 @@ func QueryIndex() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.13 $index Query Option",
 		"Validates the $index system query option which returns the zero-based ordinal position of each item in a collection. This is an OData v4.01 feature.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_index",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_SystemQueryOptionindex",
 	)
 
 	var (

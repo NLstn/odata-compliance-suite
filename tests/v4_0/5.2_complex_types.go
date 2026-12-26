@@ -12,7 +12,7 @@ func ComplexTypes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.2 Complex Types",
 		"Validates handling of complex (structured) types including nested properties, filtering, selecting, and operations.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ComplexType",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Complex_Type",
 	)
 
 	suite.AddTest(

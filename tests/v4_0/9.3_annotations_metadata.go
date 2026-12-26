@@ -13,7 +13,7 @@ func AnnotationsMetadata() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"9.3 Annotations in Metadata",
 		"Validates vocabulary annotations in metadata document including Core, Capabilities, and other standard vocabularies.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_Annotation",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Element_edm:Annotation",
 	)
 
 	suite.AddTest(

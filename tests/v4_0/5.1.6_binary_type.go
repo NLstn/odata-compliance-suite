@@ -12,7 +12,7 @@ func BinaryType() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.6 Binary Type",
 		"Tests handling of Edm.Binary primitive type including base64 encoding with binary'' literal format, filtering, and metadata representation.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_PrimitiveTypes",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752517",
 	)
 
 	suite.AddTest(

@@ -14,7 +14,7 @@ func QuerySchemaVersion() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.12 System Query Option $schemaversion",
 		"Validates OData 4.01 $schemaversion behavior when schema versioning is advertised.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_SystemQueryOptionschemaversion",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptionschemaversion",
 	)
 
 	var cachedVersion string

@@ -11,7 +11,7 @@ func InvalidQueryParameters() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.1.6 Invalid Query Parameters",
 		"Tests that services properly reject invalid or unknown query parameters with 400 Bad Request according to OData specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_SystemQueryOptions",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_System_Query_Options",
 	)
 
 	suite.AddTest(

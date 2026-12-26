@@ -12,7 +12,7 @@ func ActionFunctionParameters() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.13 Action/Function Parameters",
 		"Tests parameter validation for actions and functions, including required parameters, type validation, and error handling.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_Operations",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752307",
 	)
 
 	// Test 1: Unbound function with valid parameters

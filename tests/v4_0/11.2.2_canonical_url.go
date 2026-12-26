@@ -14,7 +14,7 @@ func CanonicalURL() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.2 Canonical URL",
 		"Tests canonical URL representation according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_CanonicalURL",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752341",
 	)
 	fullMetadata := framework.Header{Key: "Accept", Value: "application/json;odata.metadata=full"}
 

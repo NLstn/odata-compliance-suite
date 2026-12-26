@@ -11,7 +11,7 @@ func IncludeAnnotationsElement() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"3.5 Element edmx:IncludeAnnotations",
 		"Validates edmx:IncludeAnnotations elements for including annotations from references according to the OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752505",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Element_edmx:IncludeAnnotations",
 	)
 
 	// Test: Validate edmx:IncludeAnnotations element structure if present

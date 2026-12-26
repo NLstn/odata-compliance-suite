@@ -12,7 +12,7 @@ func HeaderContentId() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.4 Content-ID Header",
 		"Tests Content-ID header handling in batch requests.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_HeaderContentID",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Change_Sets",
 	)
 
 	getProductSegment := func(ctx *framework.TestContext, index int) (string, error) {

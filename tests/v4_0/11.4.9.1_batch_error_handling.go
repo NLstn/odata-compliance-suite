@@ -12,7 +12,7 @@ func BatchErrorHandling() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.9.1 Batch Error Handling",
 		"Tests error handling in batch requests including changeset atomicity, error responses, and malformed requests.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_BatchRequests",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752313",
 	)
 
 	getProductSegment := func(ctx *framework.TestContext, index int) (string, error) {

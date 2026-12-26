@@ -105,3 +105,84 @@ func TestGeneratedCoverageIsCurrent(t *testing.T) {
 		t.Fatal("SPEC_COVERAGE.md is stale; run go run . --coverage-matrix > SPEC_COVERAGE.md")
 	}
 }
+
+func TestCoreSuiteReferencesArePinnedAndResolve(t *testing.T) {
+	var docs []specDocument
+	if err := json.Unmarshal(specCatalogJSON, &docs); err != nil {
+		t.Fatal(err)
+	}
+	for _, info := range registeredTestSuites("all") {
+		ref := info.Suite().SpecURL
+		// Extension/vocabulary documents have their own versions and catalog
+		// audit. Do not silently exclude arbitrary unknown core URLs.
+		if info.Version == "vocabularies" || strings.HasPrefix(ref, "https://docs.oasis-open.org/odata/odata-data-aggregation-ext/") {
+			continue
+		}
+		base, fragment, ok := strings.Cut(ref, "#")
+		if !ok {
+			t.Errorf("%s/%s: missing section anchor", info.Version, info.Name)
+			continue
+		}
+		found := false
+		for _, doc := range docs {
+			if doc.Version == info.Version && doc.URL == base {
+				_, found = identifySection(doc, fragment)
+				break
+			}
+		}
+		if !found {
+			t.Errorf("%s/%s: reference must use a pinned same-edition section: %s", info.Version, info.Name, ref)
+		}
+	}
+}
+
+func TestReviewLedgerReferencesRegisteredCases(t *testing.T) {
+	var docs []specDocument
+	if err := json.Unmarshal(specCatalogJSON, &docs); err != nil {
+		t.Fatal(err)
+	}
+	reviews, err := loadReviews()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sections := map[string]bool{}
+	for _, doc := range docs {
+		for _, sec := range doc.Sections {
+			sections[reviewKey(doc.Version, doc.Name, sec.Number)] = true
+		}
+	}
+	cases := map[string]bool{}
+	for _, info := range registeredTestSuites("all") {
+		for _, test := range info.Suite().Tests {
+			cases[info.Version+"/"+info.Name+"/"+test.Name] = true
+		}
+	}
+	for key, review := range reviews {
+		if !sections[key] {
+			t.Errorf("unknown section: %s", key)
+		}
+		for _, req := range review.Requirements {
+			if req.Description == "" || req.Remaining == "" {
+				t.Errorf("incomplete requirement review: %s", key)
+			}
+			switch req.Status {
+			case "no standalone obligation":
+				if len(req.Evidence) != 0 {
+					t.Errorf("non-testable section %s has evidence", key)
+				}
+			case "covered", "partial":
+				if len(req.Evidence) == 0 {
+					t.Errorf("review %s requires specific test evidence", key)
+				}
+			case "gap":
+			default:
+				t.Errorf("unknown review status %q for %s", req.Status, key)
+			}
+			for _, evidence := range req.Evidence {
+				if !cases[review.Version+"/"+evidence] {
+					t.Errorf("review %s cites missing or cross-edition case %s", key, evidence)
+				}
+			}
+		}
+	}
+}

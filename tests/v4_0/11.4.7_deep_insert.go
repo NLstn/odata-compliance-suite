@@ -29,7 +29,7 @@ func DeepInsert() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.7 Deep Insert",
 		"Tests creating entities with related entities in a single request (deep insert).",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_CreateRelatedEntitiesWhenCreatinganE",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374652",
 	)
 
 	// Test 1: A deep insert (entity with inline related entities) returns 201 Created.

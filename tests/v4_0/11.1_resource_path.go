@@ -14,7 +14,7 @@ func ResourcePath() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.1 Resource Path",
 		"Tests OData v4 resource path conventions for addressing resources",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_URLComponents",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752337",
 	)
 
 	// Test 1: Service root path

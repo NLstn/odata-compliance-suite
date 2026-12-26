@@ -13,7 +13,7 @@ func QuerySkiptoken() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.7 $skiptoken",
 		"Tests server-driven paging through opaque @odata.nextLink URLs.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ServerDrivenPaging",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Server-Driven_Paging",
 	)
 
 	suite.AddTest(

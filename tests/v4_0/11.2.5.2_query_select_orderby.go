@@ -29,7 +29,7 @@ func QuerySelectOrderby() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.2 System Query Option $select and $orderby",
 		"Tests $select and $orderby query options according to OData v4 specification, including property selection, ordering, and their combinations.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_SystemQueryOptionselect",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_System_Query_Options",
 	)
 	selectCap := []framework.RequiredCapability{framework.Require(framework.CapSelect, "Products")}
 	sortCap := []framework.RequiredCapability{framework.Require(framework.CapSort, "Products")}

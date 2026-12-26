@@ -13,7 +13,7 @@ func TypeDefinitions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.4 Type Definitions",
 		"Validates custom type definitions in metadata document and their proper usage.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_TypeDefinition",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Type_Definition",
 	)
 
 	suite.AddTest(

@@ -11,7 +11,7 @@ func DateTimeOfDayTypes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.7 Date and TimeOfDay Types",
 		"Tests handling of Edm.Date (YYYY-MM-DD) and Edm.TimeOfDay (HH:MM:SS.sss) primitive types including literal formats, filtering, and functions.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_PrimitiveTypes",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752517",
 	)
 
 	// Edm.Date tests

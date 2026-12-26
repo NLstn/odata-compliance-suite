@@ -11,7 +11,7 @@ func ComplexFilter() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.2.1 Complex Type Filtering",
 		"Validates that nested complex properties can participate in $filter expressions.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ComplexType",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc444868739",
 	)
 
 	suite.AddTest(

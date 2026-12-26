@@ -23,7 +23,7 @@ func JSONBatch() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"19 JSON Batch Requests (OData 4.01)",
 		"Tests OData 4.01 JSON batch request and response semantics.",
-		"https://docs.oasis-open.org/odata/odata-json-format/v4.01/odata-json-format-v4.01.html#sec_BatchRequestsandResponses",
+		"https://docs.oasis-open.org/odata/odata-json-format/v4.01/os/odata-json-format-v4.01-os.html#sec_BatchRequestsandResponses",
 	)
 
 	// ── helpers ──────────────────────────────────────────────────────────────

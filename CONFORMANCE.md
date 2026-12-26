@@ -55,6 +55,7 @@ Coverage bands are **cumulative** in the report.
 | `11.2.6_query_format` | JSON Format |
 | `11.1_resource_path` | Entity Read |
 | `11.2.1_addressing_entities`, `11.2.1_key_as_segments` | Entity Read |
+| `4.1_entity_identity` | Entity Read |
 | `11.2.2_canonical_url` | Entity Read |
 | `11.2.3_property_access` | Entity Read |
 | `11.2.4_collection_operations` | Entity Read |

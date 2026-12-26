@@ -16,7 +16,7 @@ func FilterTypeFunctions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.4 Type Functions in $filter",
 		"Tests type checking and casting functions (isof, cast) in filter expressions",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_BuiltinFilterOperations",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc371341800",
 	)
 
 	// isof() against the derived type returns exactly the SpecialProduct rows.

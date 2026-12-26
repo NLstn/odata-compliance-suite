@@ -17,7 +17,7 @@ func HeaderPreferenceSurface() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.1-8.3 Header and Preference Surface",
 		"Tests negotiated HTTP headers and preference handling in OData 4.0 responses.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_CommonHeaders",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752219",
 	)
 
 	suite.AddTest(

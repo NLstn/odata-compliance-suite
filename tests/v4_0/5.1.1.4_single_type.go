@@ -11,7 +11,7 @@ func SingleType() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.1.4 Single Type (Float32)",
 		"Tests handling of Edm.Single (IEEE 754 single-precision float) including literal format with 'f' suffix, filtering, and special values.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_PrimitiveTypes",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752517",
 	)
 
 	suite.AddTest(

@@ -12,7 +12,7 @@ func HeaderODataEntityId() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.3 OData-EntityId Header",
 		"Tests OData-EntityId header in responses for created entities.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_HeaderODataEntityId",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Header_OData-EntityId",
 	)
 
 	// dereferenceEntityID resolves an OData-EntityId (or Location) header value

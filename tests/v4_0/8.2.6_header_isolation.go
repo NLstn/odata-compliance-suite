@@ -8,7 +8,7 @@ func HeaderIsolation() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.6 Header OData-Isolation",
 		"Tests OData-Isolation:snapshot acceptance or the required 412 response when snapshot isolation is unsupported.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_HeaderODataIsolation",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Header_OData-Isolation",
 	)
 
 	suite.AddTest("test_odata_isolation_snapshot",

@@ -12,7 +12,7 @@ func ByteTypes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.1.2 Byte Types",
 		"Tests handling of Edm.Byte and Edm.SByte primitive types including boundary values, filtering, and metadata representation.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_PrimitiveTypes",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752517",
 	)
 
 	suite.AddTest(

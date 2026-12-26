@@ -21,7 +21,7 @@ func TypeCasting() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.13 Type Casting and Type Inheritance",
 		"Tests derived types, type casting in URLs, and polymorphic queries according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_AddressingDerivedTypes",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Addressing_Derived_Types",
 	)
 
 	// Note: Type inheritance and casting are advanced OData features

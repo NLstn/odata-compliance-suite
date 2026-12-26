@@ -13,7 +13,7 @@ func PreferenceWait() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.8.10 Preference wait",
 		"Validates that the OData 4.01 wait preference is accepted alongside synchronous and asynchronous requests.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_Preferencewait",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_Preferencewait",
 	)
 
 	suite.AddTest(

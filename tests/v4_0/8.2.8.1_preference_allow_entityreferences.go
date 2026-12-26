@@ -13,7 +13,7 @@ func PreferenceAllowEntityReferences() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.8.1 Preference odata.allow-entityreferences",
 		"Validates that the odata.allow-entityreferences Prefer option is accepted, honored, and reported via Preference-Applied.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_HeaderPrefer",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374557",
 	)
 
 	suite.AddTest(

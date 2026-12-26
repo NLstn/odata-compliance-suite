@@ -13,7 +13,7 @@ func PaginationEdgeCases() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.12 Pagination Edge Cases",
 		"Tests edge cases and boundary conditions for pagination with $top, $skip, and nextLink.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_SystemQueryOptionstopandskip",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752288",
 	)
 
 	// Test 1: $top=0 returns empty result set

@@ -24,7 +24,7 @@ func BatchContentIDReferencing() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.9.3 Referencing New Entities in a Change Set",
 		"Tests $<contentID> URL referencing within $batch changesets per OData v4 spec §11.4.9.3.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_ReferencingNewEntities",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374687",
 	)
 
 	// Helper: return a POST body for a minimal Product.

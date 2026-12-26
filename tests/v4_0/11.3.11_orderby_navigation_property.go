@@ -15,7 +15,7 @@ func OrderByNavigationProperty() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.11 $orderby on Single-Entity Navigation Property Paths",
 		"Validates that $orderby accepts single-entity navigation property paths (e.g., $orderby=Category/Name)",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_PathExpressions",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752361",
 	)
 	RegisterOrderByNavigationPropertyTests(suite)
 	return suite

@@ -13,7 +13,7 @@ func URLEncoding() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.14 URL Encoding",
 		"Tests proper handling of URL encoding in resource paths, query parameters, and special characters according to RFC 3986.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752335",
 	)
 
 	// Test 1: String literal with spaces in filter

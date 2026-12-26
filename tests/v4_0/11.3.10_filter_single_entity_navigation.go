@@ -13,7 +13,7 @@ func FilterOnSingleEntityNavigationProperties() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.10 Filter on Single-Entity Navigation Properties",
 		"Tests filtering on single-entity (cardinality 0..1 or 1) navigation properties",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_PathExpressions",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc444868739",
 	)
 	RegisterFilterOnSingleEntityNavigationPropertiesTests(suite)
 	return suite

@@ -13,7 +13,7 @@ func ReturningResults() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.12 Returning Results from Modifications",
 		"Tests returning entities from POST, PATCH, PUT operations with Prefer header.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc370374903",
 	)
 
 	// Test 1: POST with return=minimal returns 201 with no body

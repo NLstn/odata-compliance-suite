@@ -15,7 +15,7 @@ func CountSegment() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.4.2 $count Segment",
 		"Tests the $count path segment for entity and navigation collections.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_Count",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752351",
 	)
 
 	// Test 1: $count on entity set returns text/plain integer matching the size
