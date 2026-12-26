@@ -42,32 +42,6 @@ func JSONFormat() *framework.TestSuite {
 		},
 	)
 
-	// Test 2: Entity response has @odata.context
-	suite.AddTest(
-		"test_odata_context",
-		"Response includes @odata.context annotation",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode != 200 {
-				return fmt.Errorf("expected status 200, got %d", resp.StatusCode)
-			}
-
-			var result map[string]interface{}
-			if err := json.Unmarshal(resp.Body, &result); err != nil {
-				return fmt.Errorf("failed to parse JSON: %w", err)
-			}
-
-			if _, ok := result["@odata.context"]; !ok {
-				return fmt.Errorf("response missing @odata.context annotation")
-			}
-
-			return nil
-		},
-	)
-
 	// Test 3: Valid JSON structure
 	suite.AddTest(
 		"test_valid_json",

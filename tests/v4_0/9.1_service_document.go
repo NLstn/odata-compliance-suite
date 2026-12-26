@@ -27,31 +27,6 @@ func ServiceDocument() *framework.TestSuite {
 		},
 	)
 
-	// Test 2: Service document should have @odata.context
-	suite.AddTest(
-		"test_odata_context",
-		"Service document contains @odata.context",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/")
-			if err != nil {
-				return err
-			}
-
-			// Check for @odata.context field
-			if err := ctx.AssertJSONField(resp, "@odata.context"); err != nil {
-				return err
-			}
-
-			// Verify it contains $metadata
-			body := string(resp.Body)
-			if !strings.Contains(body, "$metadata") {
-				return framework.NewError("@odata.context must reference $metadata")
-			}
-
-			return nil
-		},
-	)
-
 	// Test 3: Service document should have value array
 	suite.AddTest(
 		"test_value_array",

@@ -22,6 +22,9 @@ can all be measured the same way.
   `$format`, `$index`, `$skiptoken`, parameter aliases
 - CRUD, upsert, deep insert, batch (`multipart/mixed` and JSON batch)
 - Relationships, navigation, `$ref`, type casting, derived types
+- Context URL templates for collections, entities, singletons, projections,
+  navigation bindings, references, operations, delta and virtual collections,
+  independently negotiated in 4.0, 4.01 and 4.02
 - HTTP headers, content negotiation (including explicit exclusions over wildcards),
   conditional requests, ETags
 - Error response shape and consistency

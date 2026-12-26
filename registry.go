@@ -17,6 +17,15 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.0 tests
 	if selectedVersion == "all" || selectedVersion == "4.0" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.ContextURLTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752257", "core")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Context URL"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_0_delta", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.ContextURLTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752257", "delta")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Delta"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_0_virtual", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.ContextURLTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752257", "virtual")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Virtual Collections"})
 		testSuites = append(testSuites, TestSuiteInfo{
 			Name:    "1.1_introduction",
 			Version: "4.0",
@@ -807,6 +816,15 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.01 tests
 	if selectedVersion == "all" || selectedVersion == "4.01" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.ContextURLTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_ContextURL", "core")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Context URL"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_01_delta", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.ContextURLTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_ContextURL", "delta")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Delta"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_01_virtual", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.ContextURLTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_ContextURL", "virtual")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Virtual Collections"})
 		testSuites = append(testSuites, TestSuiteInfo{
 			Name:             "8.2.1_header_accept_4_01",
 			Version:          "4.01",
@@ -951,6 +969,15 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 	}
 
 	if selectedVersion == "all" || selectedVersion == "4.02" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.ContextURLTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#ContextURL", "core")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Context URL"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_02_delta", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.ContextURLTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#ContextURL", "delta")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Delta"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "10_context_url_4_02_virtual", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.ContextURLTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#ContextURL", "virtual")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Virtual Collections"})
 		testSuites = append(testSuites,
 			TestSuiteInfo{
 				Name: "8.2.1_header_accept_4_02", Version: "4.02", Suite: v4_02.HeaderAccept,

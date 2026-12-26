@@ -32,7 +32,7 @@ outside the core inventory. Their links still need a separate catalog audit.
    require the database matrix to pass. Do not loosen a correct assertion
    just to get green.
 
-The review covers 4.0 Protocol sections 1–9; section 10 is next. The identical Accept-Charset rules have also been independently regression-tested in 4.01 and 4.02. The ledger records remaining gaps even for sections that have
+The review covers 4.0 Protocol sections 1–10; section 11 is next. Context URL templates were independently exercised in 4.0, 4.01 and 4.02. The identical Accept-Charset rules have also been independently regression-tested in 4.01 and 4.02. The ledger records remaining gaps even for sections that have
 already been reviewed. Other sections are unreviewed, not necessarily
 unimplemented. A primary reference is navigation only: a suite may exercise
 multiple requirements in neighboring documents or sections. Use the exact
