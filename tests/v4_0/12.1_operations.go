@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"reflect"
 	"sort"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
@@ -173,6 +174,24 @@ func Operations() *framework.TestSuite {
 			if math.Abs(value-expected) > 0.001 {
 				return fmt.Errorf("GetTotalPrice(taxRate=0.08) = %v, expected Price(%v) * 1.08 = %v", value, price, expected)
 			}
+			// A function must not mutate the entity that was read as its input.
+			after, err := ctx.GET(path)
+			if err != nil {
+				return err
+			}
+			if err := ctx.AssertStatusCode(after, 200); err != nil {
+				return err
+			}
+			var persisted map[string]interface{}
+			if err := ctx.GetJSON(after, &persisted); err != nil {
+				return err
+			}
+			for _, field := range []string{"ID", "Name", "Price", "Version"} {
+				if !reflect.DeepEqual(entity[field], persisted[field]) {
+					return fmt.Errorf("function mutated fixture property %s", field)
+				}
+			}
+
 			return nil
 		},
 	)
@@ -420,6 +439,72 @@ func Operations() *framework.TestSuite {
 				return err
 			}
 			return ctx.AssertODataError(resp, 400, "")
+		},
+	)
+
+	suite.AddTest(
+		"test_unknown_operations_rejected_without_mutation",
+		"Unknown bound/unbound actions and functions fail rather than succeeding or mutating data",
+		func(ctx *framework.TestContext) error {
+			path, err := firstEntityPath(ctx, "Products")
+			if err != nil {
+				return err
+			}
+			namespace, err := schemaNamespace(ctx)
+			if err != nil || namespace == "" {
+				return fmt.Errorf("reference model namespace missing: %v", err)
+			}
+			version := framework.Header{Key: "OData-MaxVersion", Value: "4.0"}
+			snapshot := func() (map[string]interface{}, error) {
+				resp, err := ctx.GET(path, version)
+				if err != nil {
+					return nil, err
+				}
+				if err := ctx.AssertStatusCode(resp, 200); err != nil {
+					return nil, err
+				}
+				var entity map[string]interface{}
+				if err := ctx.GetJSON(resp, &entity); err != nil {
+					return nil, err
+				}
+				return entity, nil
+			}
+			before, err := snapshot()
+			if err != nil {
+				return err
+			}
+			for _, tc := range []struct {
+				path string
+				post bool
+			}{
+				{"/ComplianceUnknownFunction()", false},
+				{path + "/" + namespace + ".ComplianceUnknownFunction()", false},
+				{"/ComplianceUnknownAction", true},
+				{path + "/" + namespace + ".ComplianceUnknownAction", true},
+			} {
+				var resp *framework.HTTPResponse
+				if tc.post {
+					resp, err = ctx.POST(tc.path, map[string]interface{}{}, version, framework.Header{Key: "OData-Version", Value: "4.0"})
+				} else {
+					resp, err = ctx.GET(tc.path, version)
+				}
+				if err != nil {
+					return err
+				}
+				if resp.StatusCode < 400 || resp.StatusCode >= 500 {
+					return fmt.Errorf("unknown operation %s returned %d, want 4xx", tc.path, resp.StatusCode)
+				}
+			}
+			after, err := snapshot()
+			if err != nil {
+				return err
+			}
+			for _, field := range []string{"ID", "Name", "Price", "Version"} {
+				if !reflect.DeepEqual(before[field], after[field]) {
+					return fmt.Errorf("rejected operation mutated fixture property %s", field)
+				}
+			}
+			return nil
 		},
 	)
 

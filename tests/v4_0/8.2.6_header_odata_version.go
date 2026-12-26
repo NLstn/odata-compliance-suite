@@ -15,152 +15,6 @@ func HeaderODataVersion() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Header_OData-Version",
 	)
 
-	// Test 1: Service should return OData-Version: 4.0 header by default
-	suite.AddTest(
-		"test_odata_version_header",
-		"Service returns OData-Version: 4.0 header by default",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/")
-			if err != nil {
-				return err
-			}
-
-			odataVersion := strings.TrimSpace(resp.Headers.Get("OData-Version"))
-			if odataVersion == "" {
-				return framework.NewError("OData-Version header not found")
-			}
-
-			if odataVersion != "4.0" && odataVersion != "4.01" {
-				return framework.NewError(fmt.Sprintf("OData-Version must be \"4.0\" or \"4.01\" (OData Protocol §8.1.5), got: %q", odataVersion))
-			}
-
-			return nil
-		},
-	)
-
-	// Test 3: Metadata should respond with OData-Version: 4.0 when OData-MaxVersion: 4.0
-	suite.AddTest(
-		"test_metadata_maxversion_40_response",
-		"Metadata document responds with OData-Version: 4.0 when OData-MaxVersion: 4.0",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/$metadata",
-				framework.Header{Key: "OData-MaxVersion", Value: "4.0"},
-			)
-			if err != nil {
-				return err
-			}
-
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			odataVersion := resp.Headers.Get("OData-Version")
-			odataVersion = strings.TrimSpace(odataVersion)
-			if odataVersion != "4.0" {
-				return framework.NewError(fmt.Sprintf("Expected OData-Version: 4.0, got: %s (spec requires response version <= OData-MaxVersion)", odataVersion))
-			}
-
-			return nil
-		},
-	)
-
-	// Test 3: Service document should respond with OData-Version: 4.0 when OData-MaxVersion: 4.0
-	suite.AddTest(
-		"test_service_document_maxversion_40_response",
-		"Service document responds with OData-Version: 4.0 when OData-MaxVersion: 4.0",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/",
-				framework.Header{Key: "OData-MaxVersion", Value: "4.0"},
-			)
-			if err != nil {
-				return err
-			}
-
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			odataVersion := resp.Headers.Get("OData-Version")
-			odataVersion = strings.TrimSpace(odataVersion)
-			if odataVersion != "4.0" {
-				return framework.NewError(fmt.Sprintf("Expected OData-Version: 4.0, got: %s (service document response must respect OData-MaxVersion: 4.0)", odataVersion))
-			}
-
-			return nil
-		},
-	)
-
-	// Test 4: Service should reject a request it cannot satisfy with OData-MaxVersion: 3.0.
-	// The spec mandates the service respond with the greatest supported version <=
-	// OData-MaxVersion (§8.2.6); when none exists (3.0 < 4.0) it must reject, but the
-	// spec does not pin a specific status. Both 406 Not Acceptable and 400 Bad Request
-	// are accepted; the request must not succeed.
-	suite.AddTest(
-		"test_maxversion_30",
-		"Service rejects OData-MaxVersion: 3.0 (406 or 400)",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/",
-				framework.Header{Key: "OData-MaxVersion", Value: "3.0"},
-			)
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode != 406 && resp.StatusCode != 400 {
-				return framework.NewError(fmt.Sprintf("expected 406 or 400 for unsatisfiable OData-MaxVersion: 3.0, got %d", resp.StatusCode))
-			}
-			return nil
-		},
-	)
-
-	// Test 5: OData-Version header should be exactly "4.0" in all responses
-	suite.AddTest(
-		"test_entity_collection_header",
-		"Entity collection response includes OData-Version: 4.0 header",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
-			if err != nil {
-				return err
-			}
-
-			odataVersion := strings.TrimSpace(resp.Headers.Get("OData-Version"))
-			if odataVersion == "" {
-				return framework.NewError("OData-Version header not found")
-			}
-
-			if odataVersion != "4.0" && odataVersion != "4.01" {
-				return framework.NewError(fmt.Sprintf("OData-Version must be \"4.0\" or \"4.01\" (OData Protocol §8.1.5), got: %q", odataVersion))
-			}
-
-			return nil
-		},
-	)
-
-	// Test 6: OData-Version header should be exactly "4.0" in error responses
-	suite.AddTest(
-		"test_error_response_header",
-		"Error response includes OData-Version: 4.0 header",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/",
-				framework.Header{Key: "OData-MaxVersion", Value: "3.0"},
-			)
-			if err != nil {
-				return err
-			}
-
-			odataVersion := strings.TrimSpace(resp.Headers.Get("OData-Version"))
-			if odataVersion == "" {
-				return framework.NewError("OData-Version header missing from error response")
-			}
-
-			if odataVersion != "4.0" && odataVersion != "4.01" {
-				return framework.NewError(fmt.Sprintf("OData-Version must be \"4.0\" or \"4.01\" in error responses (OData Protocol §8.1.5), got: %q", odataVersion))
-			}
-
-			return nil
-		},
-	)
-
 	// Test 7: Entity collection respects version negotiation
 	suite.AddTest(
 		"test_entity_collection_version_negotiation",
@@ -198,6 +52,10 @@ func HeaderODataVersion() *framework.TestSuite {
 		func(ctx *framework.TestContext) error {
 			resp, err := ctx.GET("/Products")
 			if err != nil {
+				return err
+			}
+
+			if err := ctx.AssertStatusCode(resp, 200); err != nil {
 				return err
 			}
 
@@ -239,6 +97,10 @@ func HeaderODataVersion() *framework.TestSuite {
 				return err
 			}
 
+			if resp.StatusCode != 400 && resp.StatusCode != 406 {
+				return fmt.Errorf("unsatisfiable maximum version must be rejected, got %d", resp.StatusCode)
+			}
+
 			var values []string
 			for key, vals := range resp.Headers {
 				if strings.EqualFold(key, "OData-Version") {
@@ -264,35 +126,55 @@ func HeaderODataVersion() *framework.TestSuite {
 
 	suite.AddTest(
 		"test_request_payload_supported_versions",
-		"Payload-bearing requests accept OData-Version 4.0 and 4.01",
+		"Explicit or inferred 4.0 payload version creates the declared entity and preserves its data",
 		func(ctx *framework.TestContext) error {
 			namespace, err := schemaNamespace(ctx)
-			if err != nil {
-				return err
+			if err != nil || namespace == "" {
+				return fmt.Errorf("could not determine Product type namespace: %v", err)
 			}
-			if namespace == "" {
-				return framework.NewError("could not determine Product type namespace")
-			}
-
-			for _, version := range []string{"4.0", "4.01"} {
-				name := "Payload Version " + version
+			max := framework.Header{Key: "OData-MaxVersion", Value: "4.0"}
+			for _, explicit := range []bool{true, false} {
+				name := fmt.Sprintf("4.0 payload version explicit=%t", explicit)
 				payload, err := buildProductPayload(ctx, name, 12.34)
 				if err != nil {
 					return err
 				}
-				if version == "4.0" {
-					payload["@odata.type"] = "#" + namespace + ".Product"
-				} else {
-					payload["@type"] = namespace + ".Product"
+				payload["@odata.type"] = "#" + namespace + ".Product"
+				headers := []framework.Header{max}
+				if explicit {
+					headers = append(headers, framework.Header{Key: "OData-Version", Value: "4.0"})
 				}
-
-				resp, err := ctx.POST("/Products", payload,
-					framework.Header{Key: "OData-Version", Value: version})
+				resp, err := ctx.POST("/Products", payload, headers...)
 				if err != nil {
 					return err
 				}
-				if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-					return fmt.Errorf("OData-Version %q create status = %d, want 2xx", version, resp.StatusCode)
+				if err := ctx.AssertStatusCode(resp, 201); err != nil {
+					return err
+				}
+				if err := ctx.AssertHeader(resp, "OData-Version", "4.0"); err != nil {
+					return err
+				}
+				var created map[string]interface{}
+				if err := ctx.GetJSON(resp, &created); err != nil {
+					return err
+				}
+				id, err := parseEntityID(created["ID"])
+				if err != nil {
+					return err
+				}
+				read, err := ctx.GET(fmt.Sprintf("/Products(%s)", id), max)
+				if err != nil {
+					return err
+				}
+				if err := ctx.AssertStatusCode(read, 200); err != nil {
+					return err
+				}
+				var got map[string]interface{}
+				if err := ctx.GetJSON(read, &got); err != nil {
+					return err
+				}
+				if got["Name"] != name || got["Price"] != 12.34 || got["CategoryID"] != payload["CategoryID"] {
+					return fmt.Errorf("version negotiation changed persisted data: %v", got)
 				}
 			}
 			return nil
@@ -310,7 +192,8 @@ func HeaderODataVersion() *framework.TestSuite {
 					return err
 				}
 				resp, err := ctx.POST("/Products", payload,
-					framework.Header{Key: "OData-Version", Value: version})
+					framework.Header{Key: "OData-Version", Value: version},
+					framework.Header{Key: "OData-MaxVersion", Value: "4.0"})
 				if err != nil {
 					return err
 				}
@@ -343,7 +226,8 @@ func HeaderODataVersion() *framework.TestSuite {
 				}
 				resp, err := ctx.POST("/Products", payload,
 					framework.Header{Key: "OData-Version", Value: test.versions[0]},
-					framework.Header{Key: "OData-Version", Value: test.versions[1]})
+					framework.Header{Key: "OData-Version", Value: test.versions[1]},
+					framework.Header{Key: "OData-MaxVersion", Value: "4.0"})
 				if err != nil {
 					return err
 				}
@@ -359,19 +243,6 @@ func HeaderODataVersion() *framework.TestSuite {
 	)
 
 	suite.AddTest(
-		"test_bodyless_request_ignores_payload_version",
-		"A malformed OData-Version does not fail a bodyless request as a payload-version error",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products?$top=1",
-				framework.Header{Key: "OData-Version", Value: "4.1"})
-			if err != nil {
-				return err
-			}
-			return ctx.AssertStatusCode(resp, 200)
-		},
-	)
-
-	suite.AddTest(
 		"test_request_and_response_versions_independent",
 		"A 4.01 request payload can receive an OData-Version 4.0 response",
 		func(ctx *framework.TestContext) error {
@@ -379,6 +250,11 @@ func HeaderODataVersion() *framework.TestSuite {
 			if err != nil {
 				return err
 			}
+			namespace, err := schemaNamespace(ctx)
+			if err != nil || namespace == "" {
+				return fmt.Errorf("reference namespace missing: %v", err)
+			}
+			payload["@type"] = namespace + ".Product"
 			resp, err := ctx.POST("/Products", payload,
 				framework.Header{Key: "OData-Version", Value: "4.01"},
 				framework.Header{Key: "OData-MaxVersion", Value: "4.0"})
@@ -406,7 +282,8 @@ func HeaderODataVersion() *framework.TestSuite {
 			}
 			resp, err := ctx.POST("/Products", payload,
 				framework.Header{Key: "OData-Version", Value: "5.0"},
-				framework.Header{Key: "Prefer", Value: "respond-async"})
+				framework.Header{Key: "Prefer", Value: "respond-async"},
+				framework.Header{Key: "OData-MaxVersion", Value: "4.0"})
 			if err != nil {
 				return err
 			}

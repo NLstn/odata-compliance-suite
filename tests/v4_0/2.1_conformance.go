@@ -49,8 +49,8 @@ func Conformance() *framework.TestSuite {
 				return err
 			}
 			odataVersion := resp.Headers.Get("OData-Version")
-			if odataVersion == "" {
-				return framework.NewError("OData-Version header is required in responses")
+			if odataVersion != "4.0" && odataVersion != "4.01" && odataVersion != "4.02" {
+				return fmt.Errorf("response must have a supported OData-Version, got %q", odataVersion)
 			}
 			return nil
 		},

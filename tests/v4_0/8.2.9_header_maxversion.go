@@ -55,6 +55,29 @@ func registerHeaderMaxVersionTests(suite *framework.TestSuite) {
 		},
 	)
 
+	// Protocol §5.1 requires decimal comparison. The pinned 4.0 ABNF
+	// allows one or more digits on both sides of the decimal separator for
+	// OData-MaxVersion (unlike the OData-Version data-service value).
+	suite.AddTest(
+		"Decimal OData-MaxVersion comparison",
+		"4.00, 4.005 and 4.009 cap the response at 4.0",
+		func(ctx *framework.TestContext) error {
+			for _, max := range []string{"4.00", "4.005", "4.009"} {
+				resp, err := ctx.GET("/", framework.Header{Key: "OData-MaxVersion", Value: max})
+				if err != nil {
+					return err
+				}
+				if err := ctx.AssertStatusCode(resp, 200); err != nil {
+					return fmt.Errorf("OData-MaxVersion %s: %w", max, err)
+				}
+				if err := ctx.AssertHeader(resp, "OData-Version", "4.0"); err != nil {
+					return fmt.Errorf("OData-MaxVersion %s: %w", max, err)
+				}
+			}
+			return nil
+		},
+	)
+
 	suite.AddTest(
 		"Unsupported OData-MaxVersion is rejected",
 		"Request with OData-MaxVersion below 4.0 should be rejected (406 or 400)",
