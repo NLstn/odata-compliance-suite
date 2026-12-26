@@ -1,9 +1,15 @@
 package framework
 
 import (
+	"bufio"
+	"bytes"
 	"fmt"
+	"io"
 	"mime"
+	"mime/multipart"
+	"net/http"
 	"net/url"
+	"strings"
 )
 
 // MediaRequestTests verifies the bytes and MIME type of the fixed reference
@@ -156,6 +162,116 @@ func MediaRequestTests(version, spec string) *TestSuite {
 			return err
 		}
 		return check(ctx, path+"/$value", "application/json", "application/json", content)
+	})
+	// The reference fixture links Laptop to Sample Image; Coffee Mug has
+	// a null optional attachment. The navigation path uses the parent key.
+	navigationPath := func(ctx *TestContext, product, navigation string) (string, error) {
+		path, err := fixturePath(ctx, "Products", product)
+		if err != nil {
+			return "", err
+		}
+		return strings.TrimSuffix(path, "/$value") + "/" + navigation + "/$value", nil
+	}
+	suite.AddTest("navigation_stream", "Read the media stream through a single-valued navigation property", func(ctx *TestContext) error {
+		path, err := navigationPath(ctx, "Laptop", "Attachment")
+		if err != nil {
+			return err
+		}
+		if err := check(ctx, path, "image/png", "image/png", "fake-png-binary-data"); err != nil {
+			return err
+		}
+		head, err := ctx.HEAD(path, headers("image/png")...)
+		if err != nil {
+			return err
+		}
+		if err := ctx.AssertStatusCode(head, 200); err != nil {
+			return err
+		}
+		if err := ctx.AssertHeader(head, "Content-Type", "image/png"); err != nil {
+			return err
+		}
+		if len(head.Body) != 0 {
+			return fmt.Errorf("HEAD media navigation returned body bytes")
+		}
+		return nil
+	})
+	suite.AddTest("null_navigation_stream", "A null optional media navigation property returns 404 for $value", func(ctx *TestContext) error {
+		path, err := navigationPath(ctx, "Coffee Mug", "Attachment")
+		if err != nil {
+			return err
+		}
+		resp, err := ctx.GET(path, headers("application/json")...)
+		if err != nil {
+			return err
+		}
+		return ctx.AssertODataError(resp, 404, "")
+	})
+	suite.AddTest("non_media_navigation_stream", "Non-media single-valued and collection navigation properties do not expose raw media streams", func(ctx *TestContext) error {
+		for _, nav := range []string{"Category", "Descriptions"} {
+			path, err := navigationPath(ctx, "Laptop", nav)
+			if err != nil {
+				return err
+			}
+			resp, err := ctx.GET(path, headers("application/json")...)
+			if err != nil {
+				return err
+			}
+			if err := ctx.AssertODataError(resp, 400, ""); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	suite.AddTest("navigation_stream_negotiation", "A media stream reached via navigation also honors Accept and $format", func(ctx *TestContext) error {
+		path, err := navigationPath(ctx, "Laptop", "Attachment")
+		if err != nil {
+			return err
+		}
+		resp, err := ctx.GET(path, headers("image/png;q=0,*/*;q=1")...)
+		if err != nil {
+			return err
+		}
+		if err := ctx.AssertStatusCode(resp, 406); err != nil {
+			return err
+		}
+		return check(ctx, path+"?$format=image/png", "application/pdf", "image/png", "fake-png-binary-data")
+	})
+	suite.AddTestWithCapabilities("batch_navigation_stream", "A batch GET of a media navigation stream returns its actual MIME type and raw body", []RequiredCapability{Require(CapBatch, "")}, func(ctx *TestContext) error {
+		path, err := navigationPath(ctx, "Laptop", "Attachment")
+		if err != nil {
+			return err
+		}
+		body := fmt.Sprintf("--batch_media\r\nContent-Type: application/http\r\nContent-Transfer-Encoding: binary\r\n\r\nGET %s HTTP/1.1\r\nAccept: image/png\r\n\r\n\r\n--batch_media--\r\n", strings.TrimPrefix(path, "/"))
+		resp, err := ctx.POSTRaw("/$batch", []byte(body), "multipart/mixed; boundary=batch_media", headers("multipart/mixed")...)
+		if err != nil {
+			return err
+		}
+		if err := ctx.AssertStatusCode(resp, 200); err != nil {
+			return err
+		}
+		media, params, err := mime.ParseMediaType(resp.Headers.Get("Content-Type"))
+		if err != nil || media != "multipart/mixed" || params["boundary"] == "" {
+			return fmt.Errorf("invalid batch content type %q", resp.Headers.Get("Content-Type"))
+		}
+		reader := multipart.NewReader(bytes.NewReader(resp.Body), params["boundary"])
+		part, err := reader.NextPart()
+		if err != nil {
+			return err
+		}
+		defer part.Close()
+		inner, err := http.ReadResponse(bufio.NewReader(part), nil)
+		if err != nil {
+			return err
+		}
+		defer inner.Body.Close()
+		stream, err := io.ReadAll(inner.Body)
+		if err != nil {
+			return err
+		}
+		if inner.StatusCode != 200 || inner.Header.Get("Content-Type") != "image/png" || string(stream) != "fake-png-binary-data" {
+			return fmt.Errorf("unexpected batch media stream: status=%d type=%q body=%q", inner.StatusCode, inner.Header.Get("Content-Type"), stream)
+		}
+		return nil
 	})
 	return suite
 }
