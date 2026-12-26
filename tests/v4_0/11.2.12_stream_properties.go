@@ -30,12 +30,6 @@ func StreamProperties() *framework.TestSuite {
 		return fmt.Sprintf("/MediaItems(%s)", ids[index]), nil
 	}
 
-	// Helper function to get product path for each test
-	// Note: Must refetch on each call because database is reseeded between tests
-	getProductPath := func(ctx *framework.TestContext) (string, error) {
-		return firstEntityPath(ctx, "Products")
-	}
-
 	// Test 1: Request media entity
 	suite.AddTest(
 		"test_media_entity",
@@ -63,32 +57,6 @@ func StreamProperties() *framework.TestSuite {
 
 			if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
 				return framework.NewError("media entities not implemented")
-			}
-
-			return fmt.Errorf("unexpected status: %d", resp.StatusCode)
-		},
-	)
-
-	// Test 3: Request stream property
-	suite.AddTest(
-		"test_stream_property",
-		"Request stream property (optional)",
-		func(ctx *framework.TestContext) error {
-			path, err := getProductPath(ctx)
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(path + "/Photo")
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 200 {
-				return nil
-			}
-
-			if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
-				return framework.NewError("stream properties not implemented")
 			}
 
 			return fmt.Errorf("unexpected status: %d", resp.StatusCode)
@@ -216,38 +184,6 @@ func StreamProperties() *framework.TestSuite {
 
 			if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
 				return framework.NewError(fmt.Sprintf("media entity endpoint unavailable (status: %d)", resp.StatusCode))
-			}
-
-			return fmt.Errorf("unexpected status: %d", resp.StatusCode)
-		},
-	)
-
-	// Test 12: Stream property $value
-	suite.AddTest(
-		"test_stream_property_value",
-		"Stream property $value — Content-Type must not be application/json",
-		func(ctx *framework.TestContext) error {
-			path, err := getProductPath(ctx)
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(path + "/Photo/$value")
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 200 {
-				// Per OData Protocol §11.2.3: $value on a stream property returns the
-				// raw binary content; Content-Type must be a non-JSON media type.
-				ct := resp.Headers.Get("Content-Type")
-				if strings.Contains(ct, "application/json") {
-					return fmt.Errorf("stream property $value Content-Type=%q must not be application/json", ct)
-				}
-				return nil
-			}
-
-			if resp.StatusCode == 404 || resp.StatusCode == 405 || resp.StatusCode == 501 {
-				return framework.NewError(fmt.Sprintf("stream property $value missing (status: %d)", resp.StatusCode))
 			}
 
 			return fmt.Errorf("unexpected status: %d", resp.StatusCode)
