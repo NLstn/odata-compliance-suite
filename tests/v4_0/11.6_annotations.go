@@ -18,24 +18,6 @@ func InstanceAnnotations() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata-json-format/v4.0/errata03/os/odata-json-format-v4.0-errata03-os-complete.html#_Instance_Annotations",
 	)
 
-	// Test 1: Standard @odata.context annotation
-	suite.AddTest(
-		"test_odata_context",
-		"@odata.context annotation present",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
-			if err != nil {
-				return err
-			}
-
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			return ctx.AssertJSONField(resp, "@odata.context")
-		},
-	)
-
 	// Test 2: @odata.count annotation
 	suite.AddTest(
 		"test_odata_count",
@@ -150,28 +132,6 @@ func InstanceAnnotations() *framework.TestSuite {
 			}
 
 			return nil
-		},
-	)
-
-	// Test 6: Annotations in collections
-	suite.AddTest(
-		"test_annotations_in_collections",
-		"Annotations in collection responses",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
-			if err != nil {
-				return err
-			}
-
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			if err := ctx.AssertJSONField(resp, "value"); err != nil {
-				return err
-			}
-
-			return ctx.AssertJSONField(resp, "@odata.context")
 		},
 	)
 

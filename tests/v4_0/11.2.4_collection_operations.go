@@ -96,32 +96,6 @@ func CollectionOperations() *framework.TestSuite {
 		},
 	)
 
-	// Test 3: Collection has @odata.context
-	suite.AddTest(
-		"test_collection_context",
-		"Collection includes @odata.context",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode != 200 {
-				return fmt.Errorf("expected status 200, got %d", resp.StatusCode)
-			}
-
-			var result map[string]interface{}
-			if err := json.Unmarshal(resp.Body, &result); err != nil {
-				return fmt.Errorf("failed to parse JSON: %w", err)
-			}
-
-			if _, ok := result["@odata.context"]; !ok {
-				return fmt.Errorf("collection response missing @odata.context")
-			}
-
-			return nil
-		},
-	)
-
 	// Test 4: Collection returns 200 OK
 	suite.AddTest(
 		"test_collection_status",

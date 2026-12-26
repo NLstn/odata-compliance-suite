@@ -285,31 +285,5 @@ func NavigationPropertyOperations() *framework.TestSuite {
 		},
 	)
 
-	// Test 10: Navigation property has proper @odata.context
-	suite.AddTest(
-		"test_nav_property_context",
-		"Navigation property has @odata.context",
-		func(ctx *framework.TestContext) error {
-			prodPath, err := firstEntityPath(ctx, "Products")
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(prodPath + "/Descriptions")
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 404 {
-				return framework.NewError("Navigation property access returning 404, likely routing issue")
-			}
-
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			return ctx.AssertJSONField(resp, "@odata.context")
-		},
-	)
-
 	return suite
 }

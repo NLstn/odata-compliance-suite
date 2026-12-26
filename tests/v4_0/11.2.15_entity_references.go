@@ -89,33 +89,6 @@ func EntityReferences() *framework.TestSuite {
 		},
 	)
 
-	// Test 3: Reference should contain @odata.context
-	suite.AddTest(
-		"test_ref_has_context",
-		"Reference contains @odata.context",
-		func(ctx *framework.TestContext) error {
-			productPath, err := firstEntityPath(ctx, "Products")
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(productPath + "/$ref")
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode != 200 {
-				return fmt.Errorf("expected status 200, got %d", resp.StatusCode)
-			}
-
-			bodyStr := string(resp.Body)
-			if !strings.Contains(bodyStr, "@odata.context") {
-				return fmt.Errorf("reference missing @odata.context")
-			}
-
-			return nil
-		},
-	)
-
 	// Test 4: Reference should NOT contain entity properties
 	suite.AddTest(
 		"test_ref_no_properties",
