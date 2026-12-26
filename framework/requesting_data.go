@@ -152,31 +152,41 @@ func RequestingDataTests(version, spec, group string) *TestSuite {
 	})
 	if version != "4.0" {
 		add("query", "apply_compute_order", "$apply produces the aggregate before $compute and subsequent filtering", []RequiredCapability{Require(CapRead, "Products"), Require(CapCompute, "Products"), Require(CapFilter, "Products"), Require(CapCount, "Products"), Require(CapSelect, "Products")}, func(ctx *TestContext) error {
-			q := url.Values{
-				"$apply":   {"filter(Name eq 'Laptop')/aggregate(Price with sum as Total)"},
-				"$compute": {"Total mul 2 as Twice"},
-				"$filter":  {"Twice gt 1500"},
-				"$count":   {"true"},
-				"$select":  {"Twice"},
-			}
-			body, err := read(ctx, "/Products?"+q.Encode())
-			if err != nil {
-				return err
-			}
-			count := body["@odata.count"]
-			if count == nil {
-				count = body["@count"]
-			}
-			if count != float64(1) {
-				return fmt.Errorf("expected exactly one filtered aggregate, count = %v", count)
-			}
-			rows, ok := body["value"].([]interface{})
-			if !ok || len(rows) != 1 {
-				return fmt.Errorf("expected one aggregate, got %v", body["value"])
-			}
-			row, ok := rows[0].(map[string]interface{})
-			if !ok || row["Twice"] != 1999.98 {
-				return fmt.Errorf("expected computed aggregate Twice=1999.98, got %v", row)
+			for _, tc := range []struct {
+				filter    string
+				wantCount float64
+			}{
+				{"Twice gt 1500", 1},
+				{"Twice gt 2500", 0},
+			} {
+				q := url.Values{
+					"$apply":   {"filter(Name eq 'Laptop')/aggregate(Price with sum as Total)"},
+					"$compute": {"Total mul 2 as Twice"},
+					"$filter":  {tc.filter},
+					"$count":   {"true"},
+					"$select":  {"Twice"},
+				}
+				body, err := read(ctx, "/Products?"+q.Encode())
+				if err != nil {
+					return fmt.Errorf("%s: %w", tc.filter, err)
+				}
+				count := body["@odata.count"]
+				if count == nil {
+					count = body["@count"]
+				}
+				if count != tc.wantCount {
+					return fmt.Errorf("%s: expected count %v, got %v", tc.filter, tc.wantCount, count)
+				}
+				rows, ok := body["value"].([]interface{})
+				if !ok || len(rows) != int(tc.wantCount) {
+					return fmt.Errorf("%s: expected %v aggregate rows, got %v", tc.filter, tc.wantCount, body["value"])
+				}
+				if tc.wantCount == 1 {
+					row, ok := rows[0].(map[string]interface{})
+					if !ok || row["Twice"] != 1999.98 {
+						return fmt.Errorf("expected computed aggregate Twice=1999.98, got %v", row)
+					}
+				}
 			}
 			return nil
 		})
