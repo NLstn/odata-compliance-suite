@@ -64,7 +64,7 @@ Coverage bands are **cumulative** in the report.
 | `11.2.13_type_casting` | Entity Read |
 | `11.2.14_url_encoding` | Entity Read |
 | `11.2.16_singleton_operations` | Entity Read |
-| `11.4.1_requesting_entities` | Entity Read |
+| `11.2_requesting_data_*_entity` | Entity Read (all three versions) |
 | `vocab_core_description` | Vocabularies |
 
 ### Intermediate

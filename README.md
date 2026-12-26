@@ -22,6 +22,7 @@ can all be measured the same way.
   `$format`, `$index`, `$skiptoken`, parameter aliases
 - CRUD, upsert, deep insert, batch (`multipart/mixed` and JSON batch)
 - Relationships, navigation, `$ref`, type casting, derived types
+- Individual entity values and exact query evaluation ordering (including mixed-case options, search/filter/count/paging, and apply/compute where applicable), checked under all three protocol versions.
 - Context URL templates for collections, entities, singletons, projections,
   navigation bindings, references, operations, delta and virtual collections,
   independently negotiated in 4.0, 4.01 and 4.02
