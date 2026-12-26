@@ -1,7 +1,9 @@
 package v4_0
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -176,33 +178,81 @@ func PrimitiveTypes() *framework.TestSuite {
 		"test_collection_of_primitives",
 		"Collection-typed properties are returned as JSON arrays",
 		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/$metadata")
+			doc, err := getMetadataDocument(ctx)
 			if err != nil {
 				return err
 			}
-
-			body := string(resp.Body)
-			if !strings.Contains(body, `Type="Collection(Edm.`) {
-				return nil // No collection-typed primitive properties declared
+			// A collection declaration belongs to a particular type, which may be
+			// exposed through a singleton or an entity set, not necessarily Products.
+			type resource struct {
+				name, typeName string
+				singleton      bool
 			}
-
-			// Metadata declares at least one Collection(Edm.*) property; verify the server
-			// actually serializes it as a JSON array by inspecting a real entity.
-			resp2, err := ctx.GET("/Products?$top=1")
-			if err != nil {
-				return err
-			}
-			items, err := ctx.ParseEntityCollection(resp2)
-			if err != nil || len(items) == 0 {
-				return nil // Can't verify without data
-			}
-			item := items[0]
-			for _, v := range item {
-				if _, ok := v.([]interface{}); ok {
-					return nil // Found at least one array-valued property
+			var resources []resource
+			for _, schema := range doc.DataServices.Schemas {
+				for _, container := range schema.EntityContainers {
+					for _, set := range container.EntitySets {
+						resources = append(resources, resource{set.Name, set.EntityType, false})
+					}
+					for _, single := range container.Singletons {
+						resources = append(resources, resource{single.Name, single.Type, true})
+					}
 				}
 			}
-			return framework.NewError("metadata declares Collection-typed properties but no entity contained a JSON array value")
+			tested := 0
+			for _, res := range resources {
+				seen := map[string]bool{}
+				for tn := res.typeName; tn != ""; {
+					if seen[tn] {
+						return fmt.Errorf("cyclic type inheritance at %s", tn)
+					}
+					seen[tn] = true
+					typ, _, ok := findCsdlEntityType(doc, tn)
+					if !ok {
+						return fmt.Errorf("could not resolve declared type %s", tn)
+					}
+					for _, p := range typ.Properties {
+						if !strings.HasPrefix(p.Type, "Collection(Edm.") {
+							continue
+						}
+						path := "/" + res.name + "?$select=" + url.QueryEscape(p.Name)
+						if !res.singleton {
+							path += "&$top=1"
+						}
+						r, err := ctx.GET(path, framework.Header{Key: "OData-MaxVersion", Value: "4.0"}, framework.Header{Key: "Accept", Value: "application/json"})
+						if err != nil {
+							return err
+						}
+						if err = ctx.AssertStatusCode(r, 200); err != nil {
+							return err
+						}
+						var item map[string]any
+						if res.singleton {
+							if err = json.Unmarshal(r.Body, &item); err != nil {
+								return err
+							}
+						} else {
+							rows, err := ctx.ParseEntityCollection(r)
+							if err != nil {
+								return err
+							}
+							if len(rows) == 0 {
+								continue
+							}
+							item = rows[0]
+						}
+						if _, ok := item[p.Name].([]any); !ok {
+							return fmt.Errorf("%s.%s declared %s but returned %T", res.name, p.Name, p.Type, item[p.Name])
+						}
+						tested++
+					}
+					tn = typ.BaseType
+				}
+			}
+			if tested == 0 {
+				return ctx.Skip("no accessible seeded entity declares a primitive collection")
+			}
+			return nil
 		},
 	)
 

@@ -59,7 +59,6 @@ Coverage bands are **cumulative** in the report.
 | `11.2.2_canonical_url` | Entity Read |
 | `11.2.3_property_access` | Entity Read |
 | `11.2.4_collection_operations` | Entity Read |
-| `11.2.11_property_value` | Entity Read |
 | `11.2.12_stream_properties` | Entity Read |
 | `11.2.13_type_casting` | Entity Read |
 | `11.2.14_url_encoding` | Entity Read |

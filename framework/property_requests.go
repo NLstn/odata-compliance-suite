@@ -3,10 +3,12 @@ package framework
 import (
 	"bytes"
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"math/big"
 	"mime"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -81,6 +83,333 @@ func PropertyRequestTests(version, spec string) *TestSuite {
 			return raw(ctx, path+"/"+tc.path+"/$value", "text/plain", tc.want)
 		})
 	}
+	// The ABNF enumValue permits names and numeric members. Check the
+	// semantic flags value instead of prescribing one particular spelling.
+	suite.AddTest("raw_enum_flags", "Raw enum represents the seeded InStock and Featured flags", func(ctx *TestContext) error {
+		path, err := fixture(ctx, "Products", "Laptop")
+		if err != nil {
+			return err
+		}
+		r, err := ctx.GET(path+"/Status/$value", headers("text/plain")...)
+		if err != nil {
+			return err
+		}
+		if err = ctx.AssertStatusCode(r, 200); err != nil {
+			return err
+		}
+		mt, _, err := mime.ParseMediaType(r.Headers.Get("Content-Type"))
+		if err != nil || mt != "text/plain" {
+			return fmt.Errorf("wrong enum media type %q", r.Headers.Get("Content-Type"))
+		}
+		members := map[string]int64{"None": 0, "InStock": 1, "OnSale": 2, "Discontinued": 4, "Featured": 8}
+		var mask int64
+		for _, part := range strings.Split(string(r.Body), ",") {
+			n, ok := members[part]
+			if !ok {
+				n, err = strconv.ParseInt(part, 10, 64)
+				if err != nil {
+					return fmt.Errorf("invalid enum value %q", r.Body)
+				}
+			}
+			mask |= n
+		}
+		if mask != 9 {
+			return fmt.Errorf("wrong flags value %q", r.Body)
+		}
+		return nil
+	})
+	for _, tc := range []struct {
+		id, path string
+		want     int64
+	}{
+		{"raw_byte", "Rating", 200}, {"raw_sbyte", "Temperature", -10}, {"raw_int16", "Quantity", 1200}, {"raw_int64", "Dimensions/SampleCount", 9007199254740993},
+	} {
+		suite.AddTest(tc.id, "Raw integer value: "+tc.path, func(ctx *TestContext) error {
+			path, err := fixture(ctx, "Products", "Laptop")
+			if err != nil {
+				return err
+			}
+			r, err := ctx.GET(path+"/"+tc.path+"/$value", headers("text/plain")...)
+			if err != nil {
+				return err
+			}
+			if err = ctx.AssertStatusCode(r, 200); err != nil {
+				return err
+			}
+			mt, _, err := mime.ParseMediaType(r.Headers.Get("Content-Type"))
+			if err != nil || mt != "text/plain" {
+				return fmt.Errorf("wrong raw integer media type")
+			}
+			n, err := strconv.ParseInt(string(r.Body), 10, 64)
+			grammar := map[string]string{"raw_byte": `^[0-9]{1,3}$`, "raw_sbyte": `^[+-]?[0-9]{1,3}$`, "raw_int16": `^[+-]?[0-9]{1,5}$`, "raw_int64": `^[+-]?[0-9]{1,19}$`}
+			if err != nil || n != tc.want || !regexp.MustCompile(grammar[tc.id]).Match(r.Body) {
+				return fmt.Errorf("integer value %q, want %d", r.Body, tc.want)
+			}
+			return nil
+		})
+	}
+	suite.AddTest("raw_date", "Edm.Date type definition uses the actual date", func(ctx *TestContext) error {
+		path, err := fixture(ctx, "Products", "Laptop")
+		if err != nil {
+			return err
+		}
+		return raw(ctx, path+"/ReleaseDate/$value", "text/plain", "2024-01-15")
+	})
+	suite.AddTest("raw_time_of_day", "Edm.TimeOfDay type definition uses the actual clock time", func(ctx *TestContext) error {
+		path, err := fixture(ctx, "Products", "Laptop")
+		if err != nil {
+			return err
+		}
+		r, err := ctx.GET(path+"/OpenTime/$value", headers("text/plain")...)
+		if err != nil {
+			return err
+		}
+		if err = ctx.AssertStatusCode(r, 200); err != nil {
+			return err
+		}
+		mt, _, err := mime.ParseMediaType(r.Headers.Get("Content-Type"))
+		if err != nil || mt != "text/plain" {
+			return fmt.Errorf("wrong time media type")
+		}
+		for _, layout := range []string{"15:04:05.999999999", "15:04"} {
+			if tm, err := time.Parse(layout, string(r.Body)); err == nil && tm.Hour() == 9 && tm.Minute() == 30 && tm.Second() == 0 && tm.Nanosecond() == 0 {
+				return nil
+			}
+		}
+		return fmt.Errorf("wrong time-of-day value %q", r.Body)
+	})
+	// Unlike string comparison, a duration expressed as hours can be
+	// equivalent to the seeded duration expressed as days.
+	durationPattern := regexp.MustCompile(`(?i)^([+-]?)P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$`)
+	for _, tc := range []struct {
+		id, path string
+		seconds  int64
+	}{
+		{"raw_duration_days", "ShippingTime", 86400}, {"raw_duration_seconds", "ProcessingTime", 45}, {"raw_duration_zero", "Offset", 0},
+	} {
+		suite.AddTest(tc.id, "Raw duration: "+tc.path, func(ctx *TestContext) error {
+			path, err := fixture(ctx, "Products", "Laptop")
+			if err != nil {
+				return err
+			}
+			r, err := ctx.GET(path+"/"+tc.path+"/$value", headers("text/plain")...)
+			if err != nil {
+				return err
+			}
+			if err = ctx.AssertStatusCode(r, 200); err != nil {
+				return err
+			}
+			mt, _, err := mime.ParseMediaType(r.Headers.Get("Content-Type"))
+			if err != nil || mt != "text/plain" {
+				return fmt.Errorf("wrong duration media type")
+			}
+			match := durationPattern.FindStringSubmatch(string(r.Body))
+			if match == nil {
+				return fmt.Errorf("invalid duration %q", r.Body)
+			}
+			if version == "4.02" && match[1] == "+" {
+				return fmt.Errorf("unexpected + duration sign")
+			}
+			sum := new(big.Rat)
+			present := false
+			for j, factor := range []int64{86400, 3600, 60, 1} {
+				if match[j+2] != "" {
+					present = true
+					n, ok := new(big.Rat).SetString(match[j+2])
+					if !ok {
+						return fmt.Errorf("invalid duration component")
+					}
+					sum.Add(sum, n.Mul(n, big.NewRat(factor, 1)))
+				}
+			}
+			if match[1] == "-" {
+				sum.Neg(sum)
+			}
+			if !present || sum.Cmp(big.NewRat(tc.seconds, 1)) != 0 {
+				return fmt.Errorf("wrong duration %q", r.Body)
+			}
+			return nil
+		})
+	}
+	suite.AddTest("raw_single", "Edm.Single preserves the exact binary32 value", func(ctx *TestContext) error {
+		path, err := fixture(ctx, "Products", "Laptop")
+		if err != nil {
+			return err
+		}
+		r, err := ctx.GET(path+"/Weight/$value", headers("text/plain")...)
+		if err != nil {
+			return err
+		}
+		if err = ctx.AssertStatusCode(r, 200); err != nil {
+			return err
+		}
+		mt, _, err := mime.ParseMediaType(r.Headers.Get("Content-Type"))
+		if err != nil || mt != "text/plain" {
+			return fmt.Errorf("wrong single media type")
+		}
+		got, err := strconv.ParseFloat(string(r.Body), 32)
+		if err != nil || float32(got) != float32(3.14) {
+			return fmt.Errorf("wrong single value %q", r.Body)
+		}
+		return nil
+	})
+	suite.AddTest("raw_exact_decimal", "Edm.Decimal raw value follows decimal grammar and preserves the exact logical value", func(ctx *TestContext) error {
+		path, err := fixture(ctx, "DecimalSamples", "Seed Decimal")
+		if err != nil {
+			return err
+		}
+		r, err := ctx.GET(path+"/Amount/$value", headers("text/plain")...)
+		if err != nil {
+			return err
+		}
+		if err = ctx.AssertStatusCode(r, 200); err != nil {
+			return err
+		}
+		mt, _, err := mime.ParseMediaType(r.Headers.Get("Content-Type"))
+		if err != nil || mt != "text/plain" {
+			return fmt.Errorf("wrong decimal media type")
+		}
+		if !regexp.MustCompile(`^[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$`).Match(r.Body) {
+			return fmt.Errorf("invalid decimal lexical value %q", r.Body)
+		}
+		got, ok := new(big.Rat).SetString(string(r.Body))
+		want, _ := new(big.Rat).SetString("123.45")
+		if !ok || got.Cmp(want) != 0 {
+			return fmt.Errorf("wrong decimal value %q", r.Body)
+		}
+		return nil
+	})
+	suite.AddTest("raw_boolean", "Edm.Boolean returns actual lowercase true value", func(ctx *TestContext) error {
+		return raw(ctx, "/Company/Active/$value", "text/plain", "true")
+	})
+	suite.AddTest("raw_utf8", "String raw value preserves non-ASCII characters in UTF-8", func(ctx *TestContext) error {
+		return raw(ctx, "/Company/Greeting/$value", "text/plain; charset=utf-8", "Grüße 世界")
+	})
+	suite.AddTest("raw_unavailable_charset", "A non-ASCII UTF-8 string cannot be returned as US-ASCII", func(ctx *TestContext) error {
+		r, err := ctx.GET("/Company/Greeting/$value", headers("text/plain; charset=us-ascii")...)
+		if err != nil {
+			return err
+		}
+		return ctx.AssertStatusCode(r, 406)
+	})
+	suite.AddTest("raw_annotated_binary", "Annotated Edm.Binary returns its declared media type and exact content", func(ctx *TestContext) error {
+		// Verify the fixture declares the media type in CSDL, not merely
+		// a private server setting. Annotations can be inline or external.
+		meta, err := ctx.GET("/$metadata", headers("application/xml")...)
+		if err != nil {
+			return err
+		}
+		if err = ctx.AssertStatusCode(meta, 200); err != nil {
+			return err
+		}
+		if err = assertLogoMediaAnnotation(meta.Body); err != nil {
+			return err
+		}
+		r, err := ctx.GET("/Company/Logo/$value", headers("image/svg+xml")...)
+		if err != nil {
+			return err
+		}
+		if err = ctx.AssertStatusCode(r, 200); err != nil {
+			return err
+		}
+		mt, _, err := mime.ParseMediaType(r.Headers.Get("Content-Type"))
+		if err != nil || mt != "image/svg+xml" {
+			return fmt.Errorf("wrong annotated binary media type %q", r.Headers.Get("Content-Type"))
+		}
+		expected := `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="#4A90E2"/>
+  <text x="50" y="55" font-family="Arial" font-size="24" fill="white" text-anchor="middle">TS</text>
+</svg>`
+		if string(r.Body) != expected {
+			return fmt.Errorf("annotated binary octets differ from fixture")
+		}
+		return nil
+	})
+	suite.AddTest("raw_annotated_binary_incompatible", "Annotated binary rejects incompatible requested representation", func(ctx *TestContext) error {
+		r, err := ctx.GET("/Company/Logo/$value", headers("application/octet-stream")...)
+		if err != nil {
+			return err
+		}
+		return ctx.AssertStatusCode(r, 406)
+	})
+	suite.AddTest("raw_collection_invalid", "A primitive collection is not a single primitive raw value", func(ctx *TestContext) error {
+		r, err := ctx.GET("/Company/Labels", headers("application/json")...)
+		if err != nil {
+			return err
+		}
+		if err = ctx.AssertStatusCode(r, 200); err != nil {
+			return err
+		}
+		var body struct {
+			Value []string `json:"value"`
+		}
+		if err = json.Unmarshal(r.Body, &body); err != nil {
+			return err
+		}
+		if len(body.Value) != 2 || body.Value[0] != "one" || body.Value[1] != "two" {
+			return fmt.Errorf("incorrect collection fixture")
+		}
+		r, err = ctx.GET("/Company/Labels/$value", headers("*/*")...)
+		if err != nil {
+			return err
+		}
+		if r.StatusCode != 400 && r.StatusCode != 404 {
+			return fmt.Errorf("expected invalid collection raw path, got %d", r.StatusCode)
+		}
+		return nil
+	})
+	suite.AddTest("raw_missing_property", "Missing raw property returns 404", func(ctx *TestContext) error {
+		path, err := fixture(ctx, "Products", "Laptop")
+		if err != nil {
+			return err
+		}
+		r, err := ctx.GET(path+"/NonExistent/$value", headers("*/*")...)
+		if err != nil {
+			return err
+		}
+		return ctx.AssertStatusCode(r, 404)
+	})
+	suite.AddTest("raw_complex_invalid", "A complex value is not a primitive raw value", func(ctx *TestContext) error {
+		path, err := fixture(ctx, "Products", "Laptop")
+		if err != nil {
+			return err
+		}
+		r, err := ctx.GET(path+"/Dimensions/$value", headers("*/*")...)
+		if err != nil {
+			return err
+		}
+		if r.StatusCode != 400 && r.StatusCode != 404 {
+			return fmt.Errorf("invalid complex raw path returned %d", r.StatusCode)
+		}
+		return nil
+	})
+	suite.AddTest("raw_entity_collection_invalid", "An entity collection has no primitive raw value", func(ctx *TestContext) error {
+		r, err := ctx.GET("/Products/$value", headers("*/*")...)
+		if err != nil {
+			return err
+		}
+		if r.StatusCode != 400 && r.StatusCode != 404 {
+			return fmt.Errorf("invalid entity collection raw path returned %d", r.StatusCode)
+		}
+		return nil
+	})
+	suite.AddTest("raw_null_nested", "Null nested primitive raw property returns empty 204", func(ctx *TestContext) error {
+		path, err := fixture(ctx, "Products", "Coffee Mug")
+		if err != nil {
+			return err
+		}
+		r, err := ctx.GET(path+"/Dimensions/SampleCount/$value", headers("*/*")...)
+		if err != nil {
+			return err
+		}
+		if err = ctx.AssertStatusCode(r, 204); err != nil {
+			return err
+		}
+		if len(r.Body) != 0 {
+			return fmt.Errorf("null nested value has a body")
+		}
+		return nil
+	})
 	suite.AddTest("raw_datetime", "DateTimeOffset raw value uses text/plain date-time lexical representation", func(ctx *TestContext) error {
 		path, err := fixture(ctx, "Products", "Laptop")
 		if err != nil {
@@ -433,4 +762,70 @@ func PropertyRequestTests(version, spec string) *TestSuite {
 		})
 	}
 	return suite
+}
+
+// The reference fixture is CompanyInfo/Logo. Accept inline and out-of-line
+// CSDL annotations, including the conventional Core alias.
+func assertLogoMediaAnnotation(data []byte) error {
+	type annotation struct {
+		Term    string `xml:"Term,attr"`
+		Attr    string `xml:"String,attr"`
+		Element string `xml:"String"`
+	}
+	type property struct {
+		Name        string       `xml:"Name,attr"`
+		Type        string       `xml:"Type,attr"`
+		Annotations []annotation `xml:"Annotation"`
+	}
+	var doc struct {
+		Schemas []struct {
+			Namespace string `xml:"Namespace,attr"`
+			Alias     string `xml:"Alias,attr"`
+			Entities  []struct {
+				Name       string     `xml:"Name,attr"`
+				Properties []property `xml:"Property"`
+			} `xml:"EntityType"`
+			Blocks []struct {
+				Target      string       `xml:"Target,attr"`
+				Annotations []annotation `xml:"Annotation"`
+			} `xml:"Annotations"`
+		} `xml:"DataServices>Schema"`
+	}
+	if err := xml.Unmarshal(data, &doc); err != nil {
+		return err
+	}
+	match := func(a []annotation) bool {
+		for _, v := range a {
+			if (v.Term == "Org.OData.Core.V1.MediaType" || v.Term == "Core.MediaType") && (v.Attr == "image/svg+xml" || v.Element == "image/svg+xml") {
+				return true
+			}
+		}
+		return false
+	}
+	targets := map[string]bool{}
+	for _, sc := range doc.Schemas {
+		for _, e := range sc.Entities {
+			if e.Name == "CompanyInfo" {
+				for _, p := range e.Properties {
+					if p.Name == "Logo" && p.Type == "Edm.Binary" {
+						if match(p.Annotations) {
+							return nil
+						}
+						targets[sc.Namespace+".CompanyInfo/Logo"] = true
+						if sc.Alias != "" {
+							targets[sc.Alias+".CompanyInfo/Logo"] = true
+						}
+					}
+				}
+			}
+		}
+	}
+	for _, sc := range doc.Schemas {
+		for _, b := range sc.Blocks {
+			if targets[b.Target] && match(b.Annotations) {
+				return nil
+			}
+		}
+	}
+	return fmt.Errorf("reference CompanyInfo/Logo must declare Core.MediaType=image/svg+xml")
 }

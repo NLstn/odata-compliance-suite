@@ -295,7 +295,6 @@ func main() {
 		"11.2.3_property_access":        {framework.LevelMinimal, "Entity Read"},
 		"11.2.4_collection_operations":  {framework.LevelMinimal, "Entity Read"},
 		"11.2.10_addressing_operations": {framework.LevelIntermediate, "Entity Read"},
-		"11.2.11_property_value":        {framework.LevelMinimal, "Entity Read"},
 		"11.2.12_stream_properties":     {framework.LevelMinimal, "Entity Read"},
 		"11.2.13_type_casting":          {framework.LevelMinimal, "Entity Read"},
 		"11.2.14_url_encoding":          {framework.LevelMinimal, "Entity Read"},
