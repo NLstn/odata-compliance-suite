@@ -134,29 +134,6 @@ func PropertyValue() *framework.TestSuite {
 		},
 	)
 
-	// Test 5: $value on null property
-	suite.AddTest(
-		"test_value_null_property",
-		"$value on nullable property returns 204 or 200",
-		func(ctx *framework.TestContext) error {
-			productPath, err := firstEntityPath(ctx, "Products")
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(productPath + "/CategoryID/$value")
-			if err != nil {
-				return err
-			}
-
-			// Should return 204 No Content for null, or 200 with value
-			if resp.StatusCode != 200 && resp.StatusCode != 204 {
-				return fmt.Errorf("expected status 200 or 204, got %d", resp.StatusCode)
-			}
-
-			return nil
-		},
-	)
-
 	// Test 6: $value on collection property returns error
 	suite.AddTest(
 		"test_value_collection_error",

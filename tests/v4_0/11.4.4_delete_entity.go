@@ -1,7 +1,6 @@
 package v4_0
 
 import (
-	"encoding/json"
 	"fmt"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
@@ -15,48 +14,35 @@ func DeleteEntity() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752302",
 	)
 
-	// Test 1: DELETE returns 204 No Content on success
-	suite.AddTest(
-		"test_delete_success",
-		"DELETE returns 204 No Content",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildProductPayload(ctx, "Product To Delete", 10.00)
-			if err != nil {
-				return err
-			}
-			// Create entity to delete
-			createResp, err := ctx.POST("/Products", payload)
-			if err != nil {
-				return err
-			}
-
-			if createResp.StatusCode != 201 {
-				return fmt.Errorf("could not create test entity (status: %d)", createResp.StatusCode)
-			}
-
-			var createResult map[string]interface{}
-			if err := json.Unmarshal(createResp.Body, &createResult); err != nil {
-				return fmt.Errorf("failed to parse created entity: %w", err)
-			}
-
-			deleteID, err := parseEntityID(createResult["ID"])
-			if err != nil {
-				return err
-			}
-
-			// Delete the entity
-			deleteResp, err := ctx.DELETE(fmt.Sprintf("/Products(%s)", deleteID))
-			if err != nil {
-				return err
-			}
-
-			if deleteResp.StatusCode != 204 {
-				return fmt.Errorf("expected status 204, got %d", deleteResp.StatusCode)
-			}
-
-			return nil
-		},
-	)
+	suite.AddTest("test_delete_success", "DELETE returns 204 with empty body and actually removes the entity", func(ctx *framework.TestContext) error {
+		id, err := createTestProduct(ctx, "Delete Status Product", 22.5)
+		if err != nil {
+			return err
+		}
+		path := fmt.Sprintf("/Products(%s)", id)
+		resp, err := ctx.DELETE(path)
+		if err != nil {
+			return err
+		}
+		if err := ctx.AssertStatusCode(resp, 204); err != nil {
+			return err
+		}
+		if len(resp.Body) != 0 || resp.Headers.Get("ETag") != "" {
+			return fmt.Errorf("204 delete must have an empty body and no ETag")
+		}
+		read, err := ctx.GET(path)
+		if err != nil {
+			return err
+		}
+		if err := ctx.AssertStatusCode(read, 404); err != nil {
+			return err
+		}
+		second, err := ctx.DELETE(path)
+		if err != nil {
+			return err
+		}
+		return ctx.AssertStatusCode(second, 404)
+	})
 
 	// Test 2: DELETE to non-existent entity returns 404
 	suite.AddTest(
@@ -70,103 +56,6 @@ func DeleteEntity() *framework.TestSuite {
 
 			if resp.StatusCode != 404 {
 				return fmt.Errorf("expected status 404, got %d", resp.StatusCode)
-			}
-
-			return nil
-		},
-	)
-
-	// Test 2b: Second DELETE on deleted entity returns 404
-	suite.AddTest(
-		"test_delete_idempotency",
-		"Second DELETE on already-deleted entity returns 404",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildProductPayload(ctx, "Delete Idempotency", 15.00)
-			if err != nil {
-				return err
-			}
-			createResp, err := ctx.POST("/Products", payload)
-			if err != nil {
-				return err
-			}
-			if createResp.StatusCode != 201 {
-				return fmt.Errorf("could not create test entity (status: %d)", createResp.StatusCode)
-			}
-
-			var createResult map[string]interface{}
-			if err := json.Unmarshal(createResp.Body, &createResult); err != nil {
-				return fmt.Errorf("failed to parse created entity: %w", err)
-			}
-			deleteID, err := parseEntityID(createResult["ID"])
-			if err != nil {
-				return err
-			}
-			entityPath := fmt.Sprintf("/Products(%s)", deleteID)
-
-			// First DELETE — must succeed.
-			resp1, err := ctx.DELETE(entityPath)
-			if err != nil {
-				return err
-			}
-			if resp1.StatusCode != 204 {
-				return fmt.Errorf("first DELETE expected 204, got %d", resp1.StatusCode)
-			}
-
-			// Second DELETE — entity is gone; must return 404.
-			resp2, err := ctx.DELETE(entityPath)
-			if err != nil {
-				return err
-			}
-			if resp2.StatusCode != 404 {
-				return fmt.Errorf("second DELETE expected 404 (entity already deleted), got %d", resp2.StatusCode)
-			}
-			return nil
-		},
-	)
-
-	// Test 3: Verify entity is actually deleted
-	suite.AddTest(
-		"test_verify_deleted",
-		"Deleted entity returns 404 on GET",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildProductPayload(ctx, "Product To Verify Delete", 20.00)
-			if err != nil {
-				return err
-			}
-			// Create entity to delete
-			createResp, err := ctx.POST("/Products", payload)
-			if err != nil {
-				return err
-			}
-
-			if createResp.StatusCode != 201 {
-				return fmt.Errorf("could not create test entity")
-			}
-
-			var createResult map[string]interface{}
-			if err := json.Unmarshal(createResp.Body, &createResult); err != nil {
-				return fmt.Errorf("failed to parse created entity: %w", err)
-			}
-
-			verifyID, err := parseEntityID(createResult["ID"])
-			if err != nil {
-				return err
-			}
-
-			// Delete the entity
-			_, err = ctx.DELETE(fmt.Sprintf("/Products(%s)", verifyID))
-			if err != nil {
-				return err
-			}
-
-			// Try to retrieve it
-			verifyResp, err := ctx.GET(fmt.Sprintf("/Products(%s)", verifyID))
-			if err != nil {
-				return err
-			}
-
-			if verifyResp.StatusCode != 404 {
-				return fmt.Errorf("expected status 404, got %d", verifyResp.StatusCode)
 			}
 
 			return nil

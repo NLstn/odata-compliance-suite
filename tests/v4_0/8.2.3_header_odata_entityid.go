@@ -12,31 +12,22 @@ import (
 func HeaderODataEntityId() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.3 OData-EntityId Header",
-		"Verify the entity-id when present and require it on a 204 create response.",
+		"Verify the optional entity-id on a 201 create response.",
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Header_OData-EntityId",
 	)
-	check := func(ctx *framework.TestContext, preferMinimal bool) error {
+	check := func(ctx *framework.TestContext) error {
 		name := "EntityId Ordinary Fixture"
-		if preferMinimal {
-			name = "EntityId Minimal Fixture"
-		}
 		payload, err := buildProductPayload(ctx, name, 55.00)
 		if err != nil {
 			return err
 		}
 		headers := []framework.Header{{Key: "OData-MaxVersion", Value: "4.0"}, {Key: "OData-Version", Value: "4.0"}}
-		if preferMinimal {
-			headers = append(headers, framework.Header{Key: "Prefer", Value: "return=minimal"})
-		}
 		resp, err := ctx.POST("/Products", payload, headers...)
 		if err != nil {
 			return err
 		}
-		if resp.StatusCode != 201 && !(preferMinimal && resp.StatusCode == 204) {
-			return fmt.Errorf("create returned %d (want 201 or, for return=minimal, 204)", resp.StatusCode)
-		}
-		if resp.StatusCode == 204 && len(resp.Body) != 0 {
-			return fmt.Errorf("204 create response must have an empty body")
+		if resp.StatusCode != 201 {
+			return fmt.Errorf("create returned %d (want 201)", resp.StatusCode)
 		}
 		// Confirm that the fixture was actually created independently of the
 		// optional header and without following an arbitrary header URL.
@@ -58,9 +49,6 @@ func HeaderODataEntityId() *framework.TestSuite {
 		}
 		entityID := resp.Headers.Get("OData-EntityId")
 		if entityID == "" {
-			if resp.StatusCode == 204 {
-				return fmt.Errorf("204 create response requires OData-EntityId")
-			}
 			return nil
 		}
 		// The protocol allows opaque IDs; $entity is the resolution endpoint
@@ -83,10 +71,7 @@ func HeaderODataEntityId() *framework.TestSuite {
 		return nil
 	}
 	suite.AddTest("test_odata_entityid_header", "Optional OData-EntityId on 201 identifies the created entity", func(ctx *framework.TestContext) error {
-		return check(ctx, false)
-	})
-	suite.AddTest("test_odata_entityid_header_return_minimal", "OData-EntityId is required on 204 and identifies the created entity", func(ctx *framework.TestContext) error {
-		return check(ctx, true)
+		return check(ctx)
 	})
 	return suite
 }

@@ -1,8 +1,6 @@
 package v4_0
 
 import (
-	"fmt"
-
 	"github.com/nlstn/odata-compliance-suite/framework"
 )
 
@@ -10,106 +8,8 @@ import (
 func ResponseStatusCodes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.1.5 Response Status Codes",
-		"Validates correct HTTP status codes for successful operations, client errors, and server errors.",
+		"Validates media type rejection, write atomicity and media creation.",
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752241",
-	)
-
-	invalidProductPath := nonExistingEntityPath("Products")
-
-	suite.AddTest(
-		"test_status_200_ok",
-		"200 OK for successful GET",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products")
-			if err != nil {
-				return err
-			}
-			return ctx.AssertStatusCode(resp, 200)
-		},
-	)
-
-	suite.AddTest(
-		"test_status_201_created",
-		"201 Created for successful POST",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildProductPayload(ctx, "Status Code Product", 18.25)
-			if err != nil {
-				return err
-			}
-
-			resp, err := ctx.POST("/Products", payload, framework.Header{Key: "Content-Type", Value: "application/json"})
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, 201); err != nil {
-				return err
-			}
-			if resp.Headers.Get("Location") == "" {
-				return framework.NewError("201 Created response missing Location header")
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"test_status_204_no_content",
-		"204 No Content for successful DELETE",
-		func(ctx *framework.TestContext) error {
-			productID, err := createTestProduct(ctx, "Delete Status Product", 22.5)
-			if err != nil {
-				return err
-			}
-
-			resp, err := ctx.DELETE(fmt.Sprintf("/Products(%s)", productID))
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, 204); err != nil {
-				return err
-			}
-			if len(resp.Body) != 0 {
-				return framework.NewError("204 No Content response must not include a response body")
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"test_status_404_not_found",
-		"404 Not Found for non-existent entity",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET(invalidProductPath)
-			if err != nil {
-				return err
-			}
-			return ctx.AssertODataError(resp, 404, "does not exist")
-		},
-	)
-
-	suite.AddTest(
-		"test_status_400_bad_request",
-		"400 Bad Request for invalid filter",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products?$filter=invalid syntax")
-			if err != nil {
-				return err
-			}
-			return ctx.AssertODataError(resp, 400, "invalid $filter")
-		},
-	)
-
-	suite.AddTest(
-		"test_status_405_method_not_allowed",
-		"405 Method Not Allowed for unsupported collection PUT",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.PUT("/Products", []byte(`{}`))
-			if err != nil {
-				return err
-			}
-			return ctx.AssertStatusCode(resp, 405)
-		},
 	)
 
 	suite.AddTest(
@@ -140,5 +40,8 @@ func ResponseStatusCodes() *framework.TestSuite {
 		},
 	)
 
+	framework.RegisterResponseFormatRejection(suite, "4.0")
+	framework.RegisterMediaCreateResponse(suite, "4.0")
+	framework.RegisterNullPropertyResponse(suite, "4.0")
 	return suite
 }

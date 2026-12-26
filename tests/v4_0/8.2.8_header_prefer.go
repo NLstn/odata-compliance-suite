@@ -15,56 +15,11 @@ func HeaderPrefer() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Header_Prefer",
 	)
 
-	suite.AddTest(
-		"test_prefer_return_minimal",
-		"Prefer: return=minimal — 204 body must be empty; Preference-Applied must include return=minimal when honored",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.POST("/Products", map[string]interface{}{
-				"Name":   "Prefer Test",
-				"Price":  99.99,
-				"Status": 1, // ProductStatusInStock
-			}, framework.Header{
-				Key:   "Prefer",
-				Value: "return=minimal",
-			})
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode != 201 && resp.StatusCode != 204 && resp.StatusCode != 200 {
-				return fmt.Errorf("expected successful creation (200/201/204), got %d", resp.StatusCode)
-			}
-
-			// A service may signal "honored" either via 204 No Content or via
-			// 201 Created with an empty body plus Preference-Applied — both
-			// are used by real implementations, so the header (or 204) is the
-			// actual signal, not the status code alone.
-			prefApplied := resp.Headers.Get("Preference-Applied")
-			honored := resp.StatusCode == 204 || prefApplied == "return=minimal"
-
-			if honored {
-				if len(resp.Body) > 0 {
-					return framework.NewError("return=minimal honored but response body is not empty")
-				}
-				if prefApplied != "" && prefApplied != "return=minimal" {
-					return fmt.Errorf("Preference-Applied=%q; expected 'return=minimal' when preference was honored", prefApplied)
-				}
-				return nil
-			}
-
-			// Not honored: the server chose to return the full representation
-			// instead, matching return=representation behavior. A server that
-			// simply ignores the preference must not be indistinguishable from
-			// one that correctly implements it — verify a real representation
-			// actually came back, not just "some" 2xx status.
-			if len(resp.Body) == 0 {
-				return fmt.Errorf("return=minimal not honored (status %d, Preference-Applied=%q) but response body is empty; expected the full entity representation", resp.StatusCode, prefApplied)
-			}
-			if err := ctx.AssertJSONField(resp, "Name"); err != nil {
-				return fmt.Errorf("return=minimal not honored: response body should contain the full entity representation: %w", err)
-			}
-			return nil
-		},
-	)
+	suite.AddTestWithCapabilities("test_prefer_return_minimal",
+		"POST returns 204 with no body if minimal is honored, or 201 with the actual resource",
+		[]framework.RequiredCapability{framework.Require(framework.CapInsert, "Products")}, func(ctx *framework.TestContext) error {
+			return framework.CheckMinimalCreateResponse(ctx, "4.0")
+		})
 
 	suite.AddTest(
 		"test_prefer_return_representation",
@@ -81,8 +36,8 @@ func HeaderPrefer() *framework.TestSuite {
 			if err != nil {
 				return err
 			}
-			if resp.StatusCode != 201 && resp.StatusCode != 200 {
-				return fmt.Errorf("expected successful creation (200/201), got %d", resp.StatusCode)
+			if resp.StatusCode != 201 {
+				return fmt.Errorf("expected 201 Created, got %d", resp.StatusCode)
 			}
 
 			if len(resp.Body) == 0 {

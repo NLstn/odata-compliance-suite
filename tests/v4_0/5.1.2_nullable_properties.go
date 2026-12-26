@@ -309,27 +309,34 @@ func NullableProperties() *framework.TestSuite {
 				return fmt.Errorf("could not get LanguageKey from created entity")
 			}
 
-			// Access the null property
-			propResp, err := ctx.GET(fmt.Sprintf("/ProductDescriptions(ProductID=%s,LanguageKey='%s')/LongText", productID, langKey))
+			path := fmt.Sprintf("/ProductDescriptions(ProductID=%s,LanguageKey='%s')", productID, langKey)
+			read, err := ctx.GET(path)
 			if err != nil {
 				return err
 			}
-
-			// Per OData spec, accessing a null property should return 204 No Content
-			// or 200 with {"@odata.null":true} or {"value":null}
-			if propResp.StatusCode == 204 {
-				return nil
+			if err := ctx.AssertStatusCode(read, 200); err != nil {
+				return err
 			}
-
-			if propResp.StatusCode == 200 {
-				bodyStr := string(propResp.Body)
-				if strings.Contains(bodyStr, `"@odata.null":true`) || strings.Contains(bodyStr, `"value":null`) {
-					return nil
+			var entity map[string]interface{}
+			if err := ctx.GetJSON(read, &entity); err != nil {
+				return err
+			}
+			if value, present := entity["LongText"]; !present || value != nil {
+				return fmt.Errorf("fixture must have a null LongText property")
+			}
+			for _, suffix := range []string{"/LongText", "/LongText/$value"} {
+				resp, err := ctx.GET(path + suffix)
+				if err != nil {
+					return err
 				}
-				return fmt.Errorf("status 200 but body doesn't properly represent null: %s", bodyStr)
+				if err := ctx.AssertStatusCode(resp, 204); err != nil {
+					return err
+				}
+				if len(resp.Body) != 0 {
+					return fmt.Errorf("null property response must have an empty body")
+				}
 			}
-
-			return fmt.Errorf("expected status 204 or 200, got %d", propResp.StatusCode)
+			return nil
 		},
 	)
 

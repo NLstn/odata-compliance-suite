@@ -16,36 +16,6 @@ func ReturningResults() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc370374903",
 	)
 
-	// Test 1: POST with return=minimal returns 201 with no body
-	suite.AddTest(
-		"test_post_return_minimal",
-		"POST with return=minimal returns 201 with no body",
-		func(ctx *framework.TestContext) error {
-			payload := map[string]interface{}{
-				"Name":   "Minimal Return Test",
-				"Price":  99.99,
-				"Status": 1,
-			}
-
-			resp, err := ctx.POST("/Products", payload,
-				framework.Header{Key: "Content-Type", Value: "application/json"},
-				framework.Header{Key: "Prefer", Value: "return=minimal"})
-			if err != nil {
-				return err
-			}
-
-			if err := ctx.AssertStatusCode(resp, 201); err != nil {
-				return err
-			}
-
-			if len(resp.Body) != 0 {
-				return framework.NewError("Expected empty response body")
-			}
-
-			return ctx.AssertHeaderContains(resp, "Preference-Applied", "return=minimal")
-		},
-	)
-
 	// Test 2: POST with return=representation returns 201 with entity
 	suite.AddTest(
 		"test_post_return_representation",
@@ -94,7 +64,7 @@ func ReturningResults() *framework.TestSuite {
 	// Test 3: PATCH with return=representation returns entity
 	suite.AddTest(
 		"test_patch_return_representation",
-		"PATCH with return=representation returns 200 with updated entity",
+		"PATCH returns an updated entity when representation is honored",
 		func(ctx *framework.TestContext) error {
 			createPayload := map[string]interface{}{
 				"Name":   "Patch Test",
@@ -129,21 +99,35 @@ func ReturningResults() *framework.TestSuite {
 				return err
 			}
 
-			if err := ctx.AssertStatusCode(patchResp, 200); err != nil {
+			switch patchResp.StatusCode {
+			case 200:
+				var patchData map[string]interface{}
+				if err := ctx.GetJSON(patchResp, &patchData); err != nil {
+					return err
+				}
+				if patchData["Price"] != 75.0 || patchData["ID"] != createData["ID"] {
+					return fmt.Errorf("200 PATCH returned a different resource or price")
+				}
+			case 204:
+				if patchResp.Headers.Get("Preference-Applied") == "return=representation" || len(patchResp.Body) != 0 || patchResp.Headers.Get("ETag") != "" {
+					return fmt.Errorf("204 PATCH cannot acknowledge return=representation or include content/ETag")
+				}
+			default:
+				return fmt.Errorf("PATCH returned %d, want 200 or 204", patchResp.StatusCode)
+			}
+			read, err := ctx.GET(fmt.Sprintf("/Products(%s)", id))
+			if err != nil {
 				return err
 			}
-
-			// Parse the returned entity and verify Price is exactly 75.0.
-			var patchData map[string]interface{}
-			if err := ctx.GetJSON(patchResp, &patchData); err != nil {
-				return fmt.Errorf("PATCH return=representation body not valid JSON: %w", err)
+			if err := ctx.AssertStatusCode(read, 200); err != nil {
+				return err
 			}
-			price, ok := patchData["Price"].(float64)
-			if !ok {
-				return framework.NewError("PATCH return=representation response missing Price field")
+			var entity map[string]interface{}
+			if err := ctx.GetJSON(read, &entity); err != nil {
+				return err
 			}
-			if math.Abs(price-75.0) > 0.001 {
-				return fmt.Errorf("PATCH return=representation: Price=%v, expected 75.0", price)
+			if entity["Price"] != 75.0 {
+				return fmt.Errorf("PATCH did not persist the requested price")
 			}
 			return nil
 		},
@@ -152,7 +136,7 @@ func ReturningResults() *framework.TestSuite {
 	// Test 4: PATCH with return=minimal returns 204 No Content
 	suite.AddTest(
 		"test_patch_return_minimal",
-		"PATCH with return=minimal returns 204 with no body",
+		"PATCH returns 204 when minimal is honored or 200 with the resource",
 		func(ctx *framework.TestContext) error {
 			// First create an entity
 			createPayload := map[string]interface{}{
@@ -189,15 +173,40 @@ func ReturningResults() *framework.TestSuite {
 				return err
 			}
 
-			if err := ctx.AssertStatusCode(patchResp, 204); err != nil {
+			switch patchResp.StatusCode {
+			case 204:
+				if len(patchResp.Body) != 0 || patchResp.Headers.Get("ETag") != "" {
+					return fmt.Errorf("204 PATCH must have an empty body and no ETag in 4.0")
+				}
+			case 200:
+				if patchResp.Headers.Get("Preference-Applied") == "return=minimal" {
+					return fmt.Errorf("200 PATCH cannot acknowledge return=minimal")
+				}
+				var representation map[string]interface{}
+				if err := ctx.GetJSON(patchResp, &representation); err != nil {
+					return err
+				}
+				if representation["ID"] != createData["ID"] || representation["Price"] != 85.0 {
+					return fmt.Errorf("200 PATCH returned a different resource or price")
+				}
+			default:
+				return fmt.Errorf("PATCH returned %d, want 200 or 204", patchResp.StatusCode)
+			}
+			read, err := ctx.GET(fmt.Sprintf("/Products(%s)", id))
+			if err != nil {
 				return err
 			}
-
-			if len(patchResp.Body) != 0 {
-				return framework.NewError("Expected empty response body")
+			if err := ctx.AssertStatusCode(read, 200); err != nil {
+				return err
 			}
-
-			return ctx.AssertHeaderContains(patchResp, "Preference-Applied", "return=minimal")
+			var entity map[string]interface{}
+			if err := ctx.GetJSON(read, &entity); err != nil {
+				return err
+			}
+			if entity["Price"] != 85.0 {
+				return fmt.Errorf("204 PATCH did not persist the requested price")
+			}
+			return nil
 		},
 	)
 

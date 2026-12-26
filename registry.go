@@ -815,6 +815,10 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 			Feature:          "HTTP Protocol",
 		})
 		testSuites = append(testSuites, TestSuiteInfo{
+			Name: "9.1.2_create_response_4_01", Version: "4.01", Suite: v4_01.CreateResponse,
+			ConformanceLevel: framework.LevelMinimal, Feature: "HTTP Protocol",
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
 			Name:    "8.2.6_header_odata_version",
 			Version: "4.01",
 			Suite:   v4_01.HeaderODataVersion,
@@ -950,6 +954,10 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 		testSuites = append(testSuites,
 			TestSuiteInfo{
 				Name: "8.2.1_header_accept_4_02", Version: "4.02", Suite: v4_02.HeaderAccept,
+				ConformanceLevel: framework.LevelMinimal, Feature: "HTTP Protocol",
+			},
+			TestSuiteInfo{
+				Name: "9.1.2_create_response_4_02", Version: "4.02", Suite: v4_02.CreateResponse,
 				ConformanceLevel: framework.LevelMinimal, Feature: "HTTP Protocol",
 			},
 			TestSuiteInfo{
