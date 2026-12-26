@@ -31,5 +31,5 @@ jobs:
         env:
           # Immutable reference baseline includes metadata request negotiation fixes.
           # Pinning allows coordinated server/suite fixes to pass before either merges.
-          GO_ODATA_REF: e75f65b28f5eebc04cc0267e08a9f1c61e81d959
+          GO_ODATA_REF: c36744ac11b33f6b1bbcac9a674c5108f01b435b
         run: ./scripts/run-reference.sh -verbose
