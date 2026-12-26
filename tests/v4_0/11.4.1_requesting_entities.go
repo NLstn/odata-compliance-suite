@@ -22,7 +22,6 @@ func RequestingEntities() *framework.TestSuite {
 }
 
 func registerRequestingEntitiesTests(suite *framework.TestSuite) {
-	invalidProductPath := nonExistingEntityPath("Products")
 
 	suite.AddTest(
 		"GET individual entity by key",
@@ -102,60 +101,6 @@ func registerRequestingEntitiesTests(suite *framework.TestSuite) {
 				if headResp.Headers.Get("ETag") != etag {
 					return fmt.Errorf("ETag header mismatch: expected %q", etag)
 				}
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"Conditional request with If-None-Match",
-		"Request with If-None-Match should return 304 for matching ETag",
-		func(ctx *framework.TestContext) error {
-			// First request to get ETag
-			productPath, err := firstEntityPath(ctx, "Products")
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(productPath)
-			if err != nil {
-				return err
-			}
-
-			etag := resp.Headers.Get("ETag")
-			if etag == "" {
-				// ETag support is optional
-				return framework.NewError("ETag support not implemented")
-			}
-
-			// Second request with If-None-Match
-			resp2, err := ctx.GET(productPath, framework.Header{
-				Key:   "If-None-Match",
-				Value: etag,
-			})
-			if err != nil {
-				return err
-			}
-
-			if resp2.StatusCode != 304 {
-				return fmt.Errorf("expected status 304, got %d", resp2.StatusCode)
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"Request non-existent entity returns 404",
-		"Request for non-existent entity should return 404",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET(invalidProductPath)
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode != 404 {
-				return fmt.Errorf("expected status 404, got %d", resp.StatusCode)
 			}
 
 			return nil

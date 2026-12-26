@@ -3,6 +3,7 @@ package v4_0
 import (
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
@@ -269,6 +270,23 @@ func HeaderIfMatch() *framework.TestSuite {
 				return fmt.Errorf("304 response should have empty body, got %d bytes", len(getResp.Body))
 			}
 
+			after, err := ctx.GET(productPath)
+			if err != nil {
+				return err
+			}
+			if err := ctx.AssertStatusCode(after, 200); err != nil {
+				return err
+			}
+			var beforeData, afterData map[string]interface{}
+			if err := ctx.GetJSON(resp, &beforeData); err != nil {
+				return err
+			}
+			if err := ctx.GetJSON(after, &afterData); err != nil {
+				return err
+			}
+			if !reflect.DeepEqual(beforeData, afterData) || after.Headers.Get("ETag") != etag {
+				return fmt.Errorf("304 request changed the persisted resource or its ETag")
+			}
 			ctx.Log("Correctly returned 304 Not Modified for matching ETag")
 			return nil
 		},

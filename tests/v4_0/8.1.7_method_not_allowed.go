@@ -1,6 +1,7 @@
 package v4_0
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
@@ -13,6 +14,19 @@ func MethodNotAllowed() *framework.TestSuite {
 		"Tests that services properly return 405 Method Not Allowed for unsupported HTTP methods according to OData specification.",
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752251",
 	)
+
+	validate := func(resp *framework.HTTPResponse, rejectedMethod string) error {
+		allowed := map[string]bool{}
+		for _, value := range resp.Headers.Values("Allow") {
+			for _, method := range strings.Split(value, ",") {
+				allowed[strings.TrimSpace(method)] = true
+			}
+		}
+		if !allowed["GET"] || allowed[rejectedMethod] {
+			return fmt.Errorf("405 for %s must include GET and exclude %s from Allow, got %q", rejectedMethod, rejectedMethod, resp.Headers.Values("Allow"))
+		}
+		return nil
+	}
 
 	suite.AddTest(
 		"test_put_on_collection",
@@ -29,11 +43,7 @@ func MethodNotAllowed() *framework.TestSuite {
 				return err
 			}
 
-			if strings.TrimSpace(resp.Headers.Get("Allow")) == "" {
-				return framework.NewError("405 response must include Allow header listing permitted methods (OData Protocol §7.6)")
-			}
-
-			return nil
+			return validate(resp, "PUT")
 		},
 	)
 
@@ -51,11 +61,7 @@ func MethodNotAllowed() *framework.TestSuite {
 				return err
 			}
 
-			if strings.TrimSpace(resp.Headers.Get("Allow")) == "" {
-				return framework.NewError("405 response must include Allow header listing permitted methods (OData Protocol §7.6)")
-			}
-
-			return nil
+			return validate(resp, "PATCH")
 		},
 	)
 
@@ -73,11 +79,7 @@ func MethodNotAllowed() *framework.TestSuite {
 				return err
 			}
 
-			if strings.TrimSpace(resp.Headers.Get("Allow")) == "" {
-				return framework.NewError("405 response must include Allow header listing permitted methods (OData Protocol §7.6)")
-			}
-
-			return nil
+			return validate(resp, "POST")
 		},
 	)
 
@@ -95,11 +97,7 @@ func MethodNotAllowed() *framework.TestSuite {
 				return err
 			}
 
-			if strings.TrimSpace(resp.Headers.Get("Allow")) == "" {
-				return framework.NewError("405 response must include Allow header listing permitted methods (OData Protocol §7.6)")
-			}
-
-			return nil
+			return validate(resp, "PUT")
 		},
 	)
 
@@ -117,11 +115,7 @@ func MethodNotAllowed() *framework.TestSuite {
 				return err
 			}
 
-			if strings.TrimSpace(resp.Headers.Get("Allow")) == "" {
-				return framework.NewError("405 response must include Allow header listing permitted methods (OData Protocol §7.6)")
-			}
-
-			return nil
+			return validate(resp, "DELETE")
 		},
 	)
 
@@ -139,11 +133,7 @@ func MethodNotAllowed() *framework.TestSuite {
 				return err
 			}
 
-			if strings.TrimSpace(resp.Headers.Get("Allow")) == "" {
-				return framework.NewError("405 response must include Allow header listing permitted methods (OData Protocol §7.6)")
-			}
-
-			return nil
+			return validate(resp, "POST")
 		},
 	)
 
@@ -161,11 +151,7 @@ func MethodNotAllowed() *framework.TestSuite {
 				return err
 			}
 
-			if strings.TrimSpace(resp.Headers.Get("Allow")) == "" {
-				return framework.NewError("405 response must include Allow header listing permitted methods (OData Protocol §7.6)")
-			}
-
-			return nil
+			return validate(resp, "PUT")
 		},
 	)
 
@@ -183,32 +169,7 @@ func MethodNotAllowed() *framework.TestSuite {
 				return err
 			}
 
-			if strings.TrimSpace(resp.Headers.Get("Allow")) == "" {
-				return framework.NewError("405 response must include Allow header listing permitted methods (OData Protocol §7.6)")
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"test_405_includes_allow_header",
-		"405 Method Not Allowed response includes the Allow header",
-		func(ctx *framework.TestContext) error {
-			// A 405 response MUST include an Allow header listing the methods the
-			// resource supports (RFC 7231 §6.5.5, referenced by OData Part 1 §8.1.5).
-			resp, err := ctx.PUT("/$metadata", []byte(`{}`))
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, 405); err != nil {
-				return err
-			}
-
-			if strings.TrimSpace(resp.Headers.Get("Allow")) == "" {
-				return framework.NewError("405 response is missing the required Allow header listing the permitted methods (RFC 7231 §6.5.5)")
-			}
-			return nil
+			return validate(resp, "DELETE")
 		},
 	)
 
