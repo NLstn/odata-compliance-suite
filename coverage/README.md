@@ -32,8 +32,7 @@ outside the core inventory. Their links still need a separate catalog audit.
    require the database matrix to pass. Do not loosen a correct assertion
    just to get green.
 
-The initial review covers the opening 4.0 Protocol sections 1–4.3; section 5
-is next. The ledger records remaining gaps even for sections that have
+The review covers 4.0 Protocol sections 1–7; section 8 is next. The ledger records remaining gaps even for sections that have
 already been reviewed. Other sections are unreviewed, not necessarily
 unimplemented. A primary reference is navigation only: a suite may exercise
 multiple requirements in neighboring documents or sections. Use the exact

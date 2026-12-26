@@ -59,28 +59,6 @@ func HeaderODataVersion() *framework.TestSuite {
 		},
 	)
 
-	suite.AddTest(
-		"test_entity_collection_default_version_401",
-		"Entity collection responses use a supported version when unconstrained",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products?$top=1")
-			if err != nil {
-				return err
-			}
-
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			version := strings.TrimSpace(resp.Headers.Get("OData-Version"))
-			if version != "4.0" && version != "4.01" {
-				return framework.NewError(fmt.Sprintf("expected OData-Version 4.0 or 4.01 on default entity response, got %q", version))
-			}
-
-			return nil
-		},
-	)
-
 	// Test: Entity collection response must carry exactly one OData-Version header value.
 	// A server that emits duplicate case-variant fields causes HTTP recipients to combine
 	// them into "4.01,4.01", which is not a valid OData-Version value.
@@ -89,7 +67,7 @@ func HeaderODataVersion() *framework.TestSuite {
 		"test_no_duplicate_odata_version_entity",
 		"Entity collection response contains exactly one OData-Version header value",
 		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products?$top=1")
+			resp, err := ctx.GET("/Products?$top=1", framework.Header{Key: "OData-MaxVersion", Value: "4.01"})
 			if err != nil {
 				return err
 			}
@@ -113,8 +91,8 @@ func HeaderODataVersion() *framework.TestSuite {
 			}
 
 			version := strings.TrimSpace(values[0])
-			if version != "4.0" && version != "4.01" {
-				return framework.NewError(fmt.Sprintf("OData-Version must be \"4.0\" or \"4.01\", got: %q", version))
+			if version != "4.01" {
+				return framework.NewError(fmt.Sprintf("OData-Version must be \"4.01\", got: %q", version))
 			}
 
 			return nil
@@ -154,6 +132,78 @@ func HeaderODataVersion() *framework.TestSuite {
 				return framework.NewError(fmt.Sprintf("OData-Version must be \"4.0\" or \"4.01\" in error responses, got: %q", version))
 			}
 
+			return nil
+		},
+	)
+
+	suite.AddTest(
+		"test_bodyless_request_ignores_payload_version",
+		"A malformed request version on a bodyless GET is rejected or returns a correctly versioned response",
+		func(ctx *framework.TestContext) error {
+			resp, err := ctx.GET("/Products?$top=1",
+				framework.Header{Key: "OData-Version", Value: "4.1"},
+				framework.Header{Key: "OData-MaxVersion", Value: "4.01"})
+			if err != nil {
+				return err
+			}
+			if resp.StatusCode >= 400 && resp.StatusCode < 500 {
+				return nil // Rejecting a malformed HTTP header is permitted.
+			}
+			if err := ctx.AssertStatusCode(resp, 200); err != nil {
+				return err
+			}
+			return ctx.AssertHeader(resp, "OData-Version", "4.01")
+		},
+	)
+
+	// Preserve the 4.01 payload case formerly grouped into the 4.0 suite.
+	suite.AddTest(
+		"test_typed_request_payload_401",
+		"A typed 4.01 payload persists the submitted structural data",
+		func(ctx *framework.TestContext) error {
+			namespace, err := productNamespace(ctx)
+			if err != nil || namespace == "" {
+				return fmt.Errorf("reference Product namespace missing: %v", err)
+			}
+			payload, err := productPayload401(ctx)
+			if err != nil {
+				return err
+			}
+			payload["Name"] = "Protocol 4.01 typed payload fixture"
+			payload["@type"] = namespace + ".Product"
+			max := framework.Header{Key: "OData-MaxVersion", Value: "4.01"}
+			resp, err := ctx.POST("/Products", payload, max, framework.Header{Key: "OData-Version", Value: "4.01"})
+			if err != nil {
+				return err
+			}
+			if err := ctx.AssertStatusCode(resp, 201); err != nil {
+				return err
+			}
+			if err := ctx.AssertHeader(resp, "OData-Version", "4.01"); err != nil {
+				return err
+			}
+			var created map[string]interface{}
+			if err := ctx.GetJSON(resp, &created); err != nil {
+				return err
+			}
+			key, ok := created["ID"].(string)
+			if !ok || key == "" {
+				return fmt.Errorf("created fixture must return a GUID ID")
+			}
+			read, err := ctx.GET(fmt.Sprintf("/Products(%s)", key), max)
+			if err != nil {
+				return err
+			}
+			if err := ctx.AssertStatusCode(read, 200); err != nil {
+				return err
+			}
+			var got map[string]interface{}
+			if err := ctx.GetJSON(read, &got); err != nil {
+				return err
+			}
+			if got["Name"] != payload["Name"] || got["Price"] != payload["Price"] || got["CategoryID"] != payload["CategoryID"] {
+				return fmt.Errorf("4.01 payload data was not persisted correctly: %v", got)
+			}
 			return nil
 		},
 	)

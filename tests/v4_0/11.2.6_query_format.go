@@ -114,9 +114,8 @@ func QueryFormat() *framework.TestSuite {
 	)
 
 	// Test 4: $format=atom returns Atom/XML for collection.
-	// The Atom format is OPTIONAL: per OData v4.0 Part 1 §3.1 a service MUST
-	// support JSON and MAY support additional formats. A JSON-only service is
-	// fully conformant and must reject an unsupported $format with 415 (or 406).
+	// The Atom format is optional for JSON-capable services (Protocol §§6.6, 7).
+	// If Atom is unsupported, the response format request must be rejected with 406.
 	// We therefore accept either a valid Atom feed or a clean rejection — but
 	// NOT a 200 JSON response (that would mean the service ignored $format).
 	suite.AddTest(
@@ -134,7 +133,7 @@ func QueryFormat() *framework.TestSuite {
 
 			contentType := resp.Headers.Get("Content-Type")
 			if !strings.Contains(strings.ToLower(contentType), "application/atom+xml") {
-				return fmt.Errorf("service returned 200 for $format=atom but Content-Type is %q; a service that does not support Atom must reject with 415/406 rather than return another format", contentType)
+				return fmt.Errorf("service returned 200 for $format=atom but Content-Type is %q; a service that does not support Atom must reject with 406 rather than return another format", contentType)
 			}
 
 			// Validate well-formed XML
@@ -157,43 +156,11 @@ func QueryFormat() *framework.TestSuite {
 		"test_format_atom_entity",
 		"$format=atom returns Atom/XML for single entity",
 		func(ctx *framework.TestContext) error {
-			// First get a product ID from the collection
-			listResp, err := ctx.GET("/Products?$format=json&$top=1")
+			path, err := firstEntityPath(ctx, "Products")
 			if err != nil {
 				return err
 			}
-			if listResp.StatusCode != 200 {
-				return fmt.Errorf("failed to list products: status %d", listResp.StatusCode)
-			}
-			var listResult map[string]interface{}
-			if err := json.Unmarshal(listResp.Body, &listResult); err != nil {
-				return fmt.Errorf("failed to parse product list: %v", err)
-			}
-			values, ok := listResult["value"].([]interface{})
-			if !ok || len(values) == 0 {
-				// No products to test with; skip this test
-				return nil
-			}
-
-			firstProduct, ok := values[0].(map[string]interface{})
-			if !ok {
-				return fmt.Errorf("unexpected product format")
-			}
-
-			// Build the entity URL using the first available numeric ID field
-			var productID interface{}
-			for _, key := range []string{"ID", "Id", "ProductID", "ProductId"} {
-				if v, exists := firstProduct[key]; exists {
-					productID = v
-					break
-				}
-			}
-			if productID == nil {
-				// Can't determine key; skip
-				return nil
-			}
-
-			entityURL := fmt.Sprintf("/Products(%v)?$format=atom", productID)
+			entityURL := path + "?$format=atom"
 			resp, err := ctx.GET(entityURL)
 			if err != nil {
 				return err
@@ -204,7 +171,7 @@ func QueryFormat() *framework.TestSuite {
 
 			contentType := resp.Headers.Get("Content-Type")
 			if !strings.Contains(strings.ToLower(contentType), "application/atom+xml") {
-				return fmt.Errorf("service returned 200 for $format=atom but Content-Type is %q; a service that does not support Atom must reject with 415/406 rather than return another format", contentType)
+				return fmt.Errorf("service returned 200 for $format=atom but Content-Type is %q; a service that does not support Atom must reject with 406 rather than return another format", contentType)
 			}
 
 			// Validate well-formed XML
@@ -258,16 +225,56 @@ func QueryFormat() *framework.TestSuite {
 		},
 	)
 
+	// Protocol §7: an explicit $format takes precedence over Accept, even
+	// when the two would otherwise select incompatible representations.
+	suite.AddTest(
+		"test_format_overrides_accept",
+		"$format selects JSON despite an incompatible Accept header",
+		func(ctx *framework.TestContext) error {
+			resp, err := ctx.GET("/Products?$top=1&$format=json",
+				framework.Header{Key: "OData-MaxVersion", Value: "4.0"},
+				framework.Header{Key: "Accept", Value: "application/x-odata-compliance-unsupported"})
+			if err != nil {
+				return err
+			}
+			if err := ctx.AssertStatusCode(resp, 200); err != nil {
+				return err
+			}
+			if err := ctx.AssertHeader(resp, "OData-Version", "4.0"); err != nil {
+				return err
+			}
+			if err := assertResponseMediaType(resp, "application/json"); err != nil {
+				return err
+			}
+			items, err := ctx.ParseEntityCollection(resp)
+			if err != nil || len(items) != 1 || items[0]["ID"] == nil {
+				return fmt.Errorf("expected one fixture entity in JSON: %v", err)
+			}
+			return nil
+		},
+	)
+	suite.AddTest(
+		"test_unsupported_format_overrides_accept",
+		"An unsupported, syntactically valid $format requires 406 despite Accept JSON",
+		func(ctx *framework.TestContext) error {
+			resp, err := ctx.GET("/Products?$format=application/x-odata-compliance-unsupported",
+				framework.Header{Key: "OData-MaxVersion", Value: "4.0"},
+				framework.Header{Key: "Accept", Value: "application/json"})
+			if err != nil {
+				return err
+			}
+			return ctx.AssertStatusCode(resp, 406)
+		},
+	)
+
 	return suite
 }
 
-// assertFormatUnsupported validates that a non-200 response to an unsupported
-// $format value is a clean rejection. Per OData v4.0 Part 1 §11.2.10.2, an
-// unsupported $format yields 415 Unsupported Media Type; 406 Not Acceptable is
-// also accepted as a defensible alternative.
+// Protocol §7 requires 406 Not Acceptable for an unsupported response format.
+// 415 concerns unsupported request payload formats, not response negotiation.
 func assertFormatUnsupported(resp *framework.HTTPResponse) error {
-	if resp.StatusCode == 415 || resp.StatusCode == 406 {
+	if resp.StatusCode == 406 {
 		return nil
 	}
-	return fmt.Errorf("expected 200 (format supported) or 415/406 (format unsupported), got %d", resp.StatusCode)
+	return fmt.Errorf("expected 200 (format supported) or 406 (format unsupported), got %d", resp.StatusCode)
 }
