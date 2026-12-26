@@ -17,6 +17,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.0 tests
 	if selectedVersion == "all" || selectedVersion == "4.0" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_property_requests_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.PropertyRequestTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752286")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Individual Properties"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_media_requests_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
 			return framework.MediaRequestTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc370374871")
 		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Media Streams"})
@@ -818,6 +821,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.01 tests
 	if selectedVersion == "all" || selectedVersion == "4.01" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_property_requests_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.PropertyRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_RequestingIndividualProperties")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Individual Properties"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_media_requests_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.MediaRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#_Toc370374871")
 		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Media Streams"})
@@ -983,6 +989,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 	}
 
 	if selectedVersion == "all" || selectedVersion == "4.02" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_property_requests_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.PropertyRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#RequestingIndividualProperties")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Individual Properties"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_media_requests_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.MediaRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#RequestingtheMediaStreamofaMediaEntityusingvalue")
 		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Media Streams"})

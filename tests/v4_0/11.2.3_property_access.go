@@ -69,64 +69,6 @@ func PropertyAccess() *framework.TestSuite {
 		},
 	)
 
-	// Test 2: Access a primitive property with $value
-	suite.AddTest(
-		"test_property_value",
-		"Access primitive property raw value with $value",
-		func(ctx *framework.TestContext) error {
-			// First get a product ID
-			allResp, err := ctx.GET("/Products?$top=1")
-			if err != nil {
-				return err
-			}
-			if allResp.StatusCode != 200 {
-				return fmt.Errorf("failed to get products: status %d", allResp.StatusCode)
-			}
-
-			var allResult map[string]interface{}
-			if err := json.Unmarshal(allResp.Body, &allResult); err != nil {
-				return fmt.Errorf("failed to parse products JSON: %w", err)
-			}
-
-			value, ok := allResult["value"].([]interface{})
-			if !ok || len(value) == 0 {
-				return fmt.Errorf("no products available")
-			}
-
-			firstItem, ok := value[0].(map[string]interface{})
-			if !ok {
-				return fmt.Errorf("first item is not an object")
-			}
-
-			productID := firstItem["ID"]
-
-			// Test $value access
-			resp, err := ctx.GET(fmt.Sprintf("/Products(%v)/Name/$value", productID))
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode != 200 {
-				return fmt.Errorf("expected status 200, got %d", resp.StatusCode)
-			}
-
-			// Should return plain text without JSON wrapping
-			bodyStr := string(resp.Body)
-			if len(bodyStr) == 0 {
-				return fmt.Errorf("$value response is empty")
-			}
-
-			// Verify it's not JSON by checking it doesn't have "value" field
-			var testJSON map[string]interface{}
-			if json.Unmarshal(resp.Body, &testJSON) == nil {
-				if _, hasValue := testJSON["value"]; hasValue {
-					return fmt.Errorf("$value should return raw text, not JSON with 'value' field")
-				}
-			}
-
-			return nil
-		},
-	)
-
 	// Test 3: Access non-existent property should return 404
 	suite.AddTest(
 		"test_nonexistent_property",
@@ -231,55 +173,6 @@ func PropertyAccess() *framework.TestSuite {
 			contentType := resp.Headers.Get("Content-Type")
 			if !strings.Contains(strings.ToLower(contentType), "application/json") {
 				return fmt.Errorf("expected Content-Type to contain 'application/json', got: %s", contentType)
-			}
-
-			return nil
-		},
-	)
-
-	// Test 6: $value should have text/plain Content-Type for strings
-	suite.AddTest(
-		"test_value_content_type",
-		"$value has text/plain Content-Type for string property",
-		func(ctx *framework.TestContext) error {
-			// First get a product ID
-			allResp, err := ctx.GET("/Products?$top=1")
-			if err != nil {
-				return err
-			}
-			if allResp.StatusCode != 200 {
-				return fmt.Errorf("failed to get products: status %d", allResp.StatusCode)
-			}
-
-			var allResult map[string]interface{}
-			if err := json.Unmarshal(allResp.Body, &allResult); err != nil {
-				return fmt.Errorf("failed to parse products JSON: %w", err)
-			}
-
-			value, ok := allResult["value"].([]interface{})
-			if !ok || len(value) == 0 {
-				return fmt.Errorf("no products available")
-			}
-
-			firstItem, ok := value[0].(map[string]interface{})
-			if !ok {
-				return fmt.Errorf("first item is not an object")
-			}
-
-			productID := firstItem["ID"]
-
-			// Test $value access
-			resp, err := ctx.GET(fmt.Sprintf("/Products(%v)/Name/$value", productID))
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode != 200 {
-				return fmt.Errorf("expected status 200, got %d", resp.StatusCode)
-			}
-
-			contentType := resp.Headers.Get("Content-Type")
-			if !strings.Contains(strings.ToLower(contentType), "text/plain") {
-				return fmt.Errorf("expected Content-Type to contain 'text/plain', got: %s", contentType)
 			}
 
 			return nil
