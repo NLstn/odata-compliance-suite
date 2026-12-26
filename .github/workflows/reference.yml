@@ -29,7 +29,7 @@ jobs:
 
       - name: Run compliance suite against go-odata reference server
         env:
-          # Immutable reference baseline includes both navigation and nested expansion fixes.
+          # Immutable reference baseline includes response status-code fixes.
           # Pinning allows coordinated server/suite fixes to pass before either merges.
-          GO_ODATA_REF: 1c206243994d6fe30e9d2747fa095bec7c7a1152
+          GO_ODATA_REF: e89c2a0e0d0d938b6f248614ff21ac35f238c019
         run: ./scripts/run-reference.sh -verbose
