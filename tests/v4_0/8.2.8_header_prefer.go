@@ -106,8 +106,15 @@ func HeaderPrefer() *framework.TestSuite {
 	// If not honored: server returns all items in one page — skip gracefully.
 	suite.AddTest(
 		"test_prefer_maxpagesize",
-		"Prefer: odata.maxpagesize=2 — if honored, page must have ≤2 items with @odata.nextLink",
+		"A partial page must have a next link and honor the acknowledged page size",
 		func(ctx *framework.TestContext) error {
+			all, err := fetchAllProducts(ctx)
+			if err != nil {
+				return err
+			}
+			if len(all) <= 2 {
+				return fmt.Errorf("reference fixture must contain more than two products")
+			}
 			resp, err := ctx.GET("/Products", framework.Header{
 				Key:   "Prefer",
 				Value: "odata.maxpagesize=2",
@@ -128,24 +135,16 @@ func HeaderPrefer() *framework.TestSuite {
 			}
 			_, hasNextLink := body["@odata.nextLink"]
 
-			if len(items) <= 2 {
-				// Preference was honored — verify nextLink is present (seed has 7 products).
-				if !hasNextLink {
-					if len(items) < 7 {
-						return fmt.Errorf("odata.maxpagesize=2 honored (%d items returned) but @odata.nextLink is missing (expected more pages)", len(items))
-					}
-					// If all 7 (or fewer) items fit, nextLink absence is fine.
-				}
-				ctx.Log(fmt.Sprintf("odata.maxpagesize=2 honored: %d items returned", len(items)))
-				// Verify Preference-Applied header if present.
-				pa := resp.Headers.Get("Preference-Applied")
-				if pa != "" && pa != "odata.maxpagesize=2" {
-					return fmt.Errorf("Preference-Applied=%q does not reflect honored maxpagesize preference", pa)
-				}
-			} else {
-				// Server returned more than 2 items — preference ignored.
-				return ctx.Skip("server does not honor Prefer: odata.maxpagesize (SHOULD per §8.2.8.3)")
+			applied := resp.Headers.Get("Preference-Applied")
+			if len(items) < len(all) && !hasNextLink {
+				return fmt.Errorf("partial collection has no continuation link")
 			}
+			if applied == "odata.maxpagesize=2" && len(items) > 2 {
+				return fmt.Errorf("server acknowledged a page size of two but returned %d items", len(items))
+			}
+			// The server may apply a different maximum, or ignore this preference.
+			// A continuation is required when the collection is truncated.
+
 			return nil
 		},
 	)

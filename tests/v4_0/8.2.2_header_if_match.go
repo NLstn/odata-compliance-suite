@@ -38,7 +38,7 @@ func HeaderIfMatch() *framework.TestSuite {
 			if etag == "" {
 				// An ETag is optional in general, but when an entity declares an
 				// optimistic-concurrency token in $metadata the service MUST return
-				// one so clients can perform conditional updates (Part 1 §8.3.4,
+				// one so clients can perform conditional updates (Part 1 §8.3.1,
 				// §11.4.1.1). Only skip when no such token is declared.
 				concurrency, cErr := entitySetConcurrencyDeclared(ctx, "Products")
 				if cErr != nil {
@@ -50,10 +50,14 @@ func HeaderIfMatch() *framework.TestSuite {
 				return ctx.Skip("ETag header not supported by service and no concurrency token declared")
 			}
 
-			// Validate ETag format - should be a quoted string
-			if !strings.HasPrefix(etag, "\"") || !strings.HasSuffix(etag, "\"") {
-				if !strings.HasPrefix(etag, "W/\"") {
-					return fmt.Errorf("ETag must be a quoted string or weak ETag (W/\"...\"), got: %s", etag)
+			// RFC 7232 entity-tag grammar: optional W/ followed by a quoted opaque tag.
+			opaque := strings.TrimPrefix(etag, "W/")
+			if len(opaque) < 2 || !strings.HasPrefix(opaque, "\"") || !strings.HasSuffix(opaque, "\"") {
+				return fmt.Errorf("invalid ETag syntax: %q", etag)
+			}
+			for _, b := range []byte(opaque[1 : len(opaque)-1]) {
+				if b == '"' || b < 0x21 || b == 0x7f {
+					return fmt.Errorf("invalid ETag opaque value: %q", etag)
 				}
 			}
 
@@ -104,53 +108,20 @@ func HeaderIfMatch() *framework.TestSuite {
 			}
 
 			ctx.Log(fmt.Sprintf("Update succeeded with If-Match: %s", etag))
-			return nil
-		},
-	)
-
-	suite.AddTest(
-		"test_if_match_with_mismatched_etag",
-		"If-Match with mismatched ETag returns 412",
-		func(ctx *framework.TestContext) error {
-			productPath, err := firstEntityPath(ctx, "Products")
+			after, err := ctx.GET(productPath)
 			if err != nil {
 				return err
 			}
-
-			// Get current entity to verify ETag support
-			resp, err := ctx.GET(productPath)
-			if err != nil {
+			if err := ctx.AssertStatusCode(after, 200); err != nil {
 				return err
 			}
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
+			var persisted map[string]interface{}
+			if err := ctx.GetJSON(after, &persisted); err != nil {
 				return err
 			}
-
-			etag := resp.Headers.Get("ETag")
-			if etag == "" {
-				return ctx.Skip("ETag not supported - cannot test If-Match")
+			if persisted["Name"] != "Updated with If-Match" {
+				return fmt.Errorf("matching condition did not persist the update")
 			}
-
-			// Try to update with intentionally wrong ETag
-			wrongETag := "\"wrong-etag-value\""
-			update := map[string]interface{}{
-				"Name": "Should fail",
-			}
-
-			patchResp, err := ctx.PATCH(productPath, update,
-				framework.Header{Key: "Content-Type", Value: "application/json"},
-				framework.Header{Key: "If-Match", Value: wrongETag},
-			)
-			if err != nil {
-				return err
-			}
-
-			// Must return 412 Precondition Failed
-			if patchResp.StatusCode != 412 {
-				return fmt.Errorf("expected status 412 Precondition Failed with mismatched ETag, got %d", patchResp.StatusCode)
-			}
-
-			ctx.Log("Correctly rejected update with mismatched ETag (412)")
 			return nil
 		},
 	)
@@ -197,13 +168,27 @@ func HeaderIfMatch() *framework.TestSuite {
 			}
 
 			ctx.Log("If-Match: * correctly matched existing entity")
+			after, err := ctx.GET(productPath)
+			if err != nil {
+				return err
+			}
+			if err := ctx.AssertStatusCode(after, 200); err != nil {
+				return err
+			}
+			var persisted map[string]interface{}
+			if err := ctx.GetJSON(after, &persisted); err != nil {
+				return err
+			}
+			if persisted["Name"] != "Updated with If-Match: *" {
+				return fmt.Errorf("matching condition did not persist the update")
+			}
 			return nil
 		},
 	)
 
 	suite.AddTest(
 		"test_if_match_star_nonexistent",
-		"If-Match: * on non-existent entity returns 404",
+		"If-Match: * on a missing entity fails without inserting",
 		func(ctx *framework.TestContext) error {
 			// Check if any entity supports ETag first
 			productPath, err := firstEntityPath(ctx, "Products")
@@ -232,13 +217,14 @@ func HeaderIfMatch() *framework.TestSuite {
 				return err
 			}
 
-			// Should return 404 - entity doesn't exist
-			if patchResp.StatusCode != 404 {
-				return fmt.Errorf("expected status 404 for non-existent entity with If-Match: *, got %d", patchResp.StatusCode)
+			if patchResp.StatusCode != 404 && patchResp.StatusCode != 412 {
+				return fmt.Errorf("expected 404 or 412 for nonexistent entity with If-Match: *, got %d", patchResp.StatusCode)
 			}
-
-			ctx.Log("Correctly returned 404 for If-Match: * on non-existent entity")
-			return nil
+			after, err := ctx.GET(nonExistentPath)
+			if err != nil {
+				return err
+			}
+			return ctx.AssertStatusCode(after, 404)
 		},
 	)
 
@@ -364,6 +350,7 @@ func HeaderIfMatch() *framework.TestSuite {
 			}
 			patchResp, err := ctx.PATCH(productPath, update,
 				framework.Header{Key: "Content-Type", Value: "application/json"},
+				framework.Header{Key: "If-Match", Value: etag1},
 			)
 			if err != nil {
 				return err
@@ -425,20 +412,27 @@ func HeaderIfMatch() *framework.TestSuite {
 			if err != nil {
 				return err
 			}
-			if patchResp.StatusCode == 412 {
-				return nil
+			if err := ctx.AssertStatusCode(patchResp, 412); err != nil {
+				return err
 			}
-			// Known upstream gap: RFC 7232 §3.2 requires 412 here since the
-			// entity already exists, but the service applies the update
-			// instead. Skip rather than hard-fail on this specific known
-			// issue, but only if the request actually "succeeded" — anything
-			// else is a different, unexpected failure mode worth surfacing.
-			if patchResp.StatusCode == 200 || patchResp.StatusCode == 204 {
-				return ctx.Skip(fmt.Sprintf(
-					"If-None-Match: * on an existing entity should return 412 but the update was applied (status %d); see NLstn/go-odata#821",
-					patchResp.StatusCode))
+			var before, after map[string]interface{}
+			if err := ctx.GetJSON(getResp, &before); err != nil {
+				return err
 			}
-			return fmt.Errorf("expected 412 Precondition Failed for If-None-Match: * on an existing entity, got %d", patchResp.StatusCode)
+			read, err := ctx.GET(productPath)
+			if err != nil {
+				return err
+			}
+			if err := ctx.AssertStatusCode(read, 200); err != nil {
+				return err
+			}
+			if err := ctx.GetJSON(read, &after); err != nil {
+				return err
+			}
+			if after["Name"] != before["Name"] || after["Version"] != before["Version"] {
+				return fmt.Errorf("rejected If-None-Match request modified the target")
+			}
+			return nil
 		},
 	)
 

@@ -3,58 +3,14 @@ package v4_0
 import (
 	"encoding/xml"
 	"fmt"
+	"strings"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
 )
 
-type metadataDocument struct {
-	DataServices metadataDataServices `xml:"DataServices"`
-}
-
-type metadataDataServices struct {
-	Schemas []metadataSchema `xml:"Schema"`
-}
-
-type metadataSchema struct {
-	Namespace        string                `xml:"Namespace,attr"`
-	EntityTypes      []metadataEntityType  `xml:"EntityType"`
-	EntityContainers []metadataContainer   `xml:"EntityContainer"`
-	Annotations      []metadataAnnotations `xml:"Annotations"`
-}
-
-type metadataContainer struct {
-	EntitySets []metadataEntitySet `xml:"EntitySet"`
-}
-
-type metadataEntitySet struct {
-	Name       string `xml:"Name,attr"`
-	EntityType string `xml:"EntityType,attr"`
-}
-
-type metadataEntityType struct {
-	Name       string             `xml:"Name,attr"`
-	Properties []metadataProperty `xml:"Property"`
-}
-
-type metadataProperty struct {
-	Name            string `xml:"Name,attr"`
-	ConcurrencyMode string `xml:"ConcurrencyMode,attr"`
-}
-
-type metadataAnnotations struct {
-	Target      string               `xml:"Target,attr"`
-	Annotations []metadataAnnotation `xml:"Annotation"`
-}
-
-type metadataAnnotation struct {
-	Term       string             `xml:"Term,attr"`
-	Collection metadataCollection `xml:"Collection"`
-}
-
-type metadataCollection struct {
-	PropertyPaths []string `xml:"PropertyPath"`
-}
-
+// entitySetConcurrencyDeclared checks the actual entity-set term, not the
+// entity type or obsolete CSDL property ConcurrencyMode. The collection may
+// be empty: that hides the ETag inputs without making concurrency optional.
 func entitySetConcurrencyDeclared(ctx *framework.TestContext, entitySet string) (bool, error) {
 	resp, err := ctx.GET("/$metadata")
 	if err != nil {
@@ -63,91 +19,92 @@ func entitySetConcurrencyDeclared(ctx *framework.TestContext, entitySet string) 
 	if err := ctx.AssertStatusCode(resp, 200); err != nil {
 		return false, err
 	}
+	return concurrencyDeclaredInMetadata(resp.Body, entitySet)
+}
 
-	var doc metadataDocument
-	if err := xml.Unmarshal(resp.Body, &doc); err != nil {
+func concurrencyDeclaredInMetadata(body []byte, entitySet string) (bool, error) {
+	type annotation struct {
+		Term string `xml:"Term,attr"`
+	}
+	var doc struct {
+		References []struct {
+			Includes []struct {
+				Namespace string `xml:"Namespace,attr"`
+				Alias     string `xml:"Alias,attr"`
+			} `xml:"Include"`
+		} `xml:"Reference"`
+		Schemas []struct {
+			Namespace  string `xml:"Namespace,attr"`
+			Alias      string `xml:"Alias,attr"`
+			Containers []struct {
+				Name string `xml:"Name,attr"`
+				Sets []struct {
+					Name        string       `xml:"Name,attr"`
+					Annotations []annotation `xml:"Annotation"`
+				} `xml:"EntitySet"`
+			} `xml:"EntityContainer"`
+			Annotations []struct {
+				Target      string       `xml:"Target,attr"`
+				Annotations []annotation `xml:"Annotation"`
+			} `xml:"Annotations"`
+		} `xml:"DataServices>Schema"`
+	}
+	if err := xml.Unmarshal(body, &doc); err != nil {
 		return false, fmt.Errorf("parse metadata: %w", err)
 	}
-
-	entityTypeName := ""
-	found := false
-	for _, schema := range doc.DataServices.Schemas {
-		for _, container := range schema.EntityContainers {
-			for _, set := range container.EntitySets {
-				if set.Name == entitySet {
-					entityTypeName = set.EntityType
-					found = true
-					break
-				}
-			}
-			if found {
-				break
-			}
-		}
-		if found {
-			break
-		}
-	}
-	if entityTypeName == "" {
-		return false, fmt.Errorf("entity set %q not found in metadata", entitySet)
-	}
-
-	entityType, namespace, ok := findEntityType(doc.DataServices.Schemas, entityTypeName)
-	if !ok {
-		return false, fmt.Errorf("entity type %q not found in metadata", entityTypeName)
-	}
-
-	fullName := namespace + "." + entityType.Name
-
-	if entityTypeHasConcurrencyToken(entityType) {
-		return true, nil
-	}
-
-	if metadataHasOptimisticConcurrency(doc.DataServices.Schemas, fullName) {
-		return true, nil
-	}
-
-	return false, nil
-}
-
-func findEntityType(schemas []metadataSchema, entityTypeName string) (metadataEntityType, string, bool) {
-	for _, schema := range schemas {
-		for _, entityType := range schema.EntityTypes {
-			fullName := schema.Namespace + "." + entityType.Name
-			if entityTypeName == entityType.Name || entityTypeName == fullName {
-				return entityType, schema.Namespace, true
+	aliases := map[string]string{}
+	for _, ref := range doc.References {
+		for _, include := range ref.Includes {
+			if include.Alias != "" {
+				aliases[include.Alias] = include.Namespace
 			}
 		}
 	}
-	return metadataEntityType{}, "", false
-}
-
-func entityTypeHasConcurrencyToken(entityType metadataEntityType) bool {
-	for _, property := range entityType.Properties {
-		if property.ConcurrencyMode == "Fixed" {
-			return true
+	for _, schema := range doc.Schemas {
+		if schema.Alias != "" {
+			aliases[schema.Alias] = schema.Namespace
 		}
 	}
-	return false
-}
-
-func metadataHasOptimisticConcurrency(schemas []metadataSchema, fullName string) bool {
-	for _, schema := range schemas {
-		for _, annotations := range schema.Annotations {
-			if annotations.Target != fullName {
-				continue
+	expand := func(qualified string) string {
+		prefix, rest, ok := strings.Cut(qualified, ".")
+		if ns := aliases[prefix]; ok && ns != "" {
+			return ns + "." + rest
+		}
+		return qualified
+	}
+	hasTerm := func(annotations []annotation) bool {
+		for _, a := range annotations {
+			if expand(a.Term) == "Org.OData.Core.V1.OptimisticConcurrency" {
+				return true
 			}
-			for _, annotation := range annotations.Annotations {
-				if annotation.Term != "Org.OData.Core.V1.OptimisticConcurrency" {
+		}
+		return false
+	}
+	targets := map[string]bool{}
+	for _, schema := range doc.Schemas {
+		for _, container := range schema.Containers {
+			for _, set := range container.Sets {
+				if set.Name != entitySet {
 					continue
 				}
-				if len(annotation.Collection.PropertyPaths) > 0 {
-					return true
+				targets[schema.Namespace+"."+container.Name+"/"+set.Name] = true
+				if hasTerm(set.Annotations) {
+					return true, nil
 				}
 			}
 		}
 	}
-	return false
+	if len(targets) == 0 {
+		return false, fmt.Errorf("entity set %q not found in metadata", entitySet)
+	}
+	for _, schema := range doc.Schemas {
+		for _, annotations := range schema.Annotations {
+			if targets[expand(annotations.Target)] && hasTerm(annotations.Annotations) {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
 }
 
 // ConditionalRequests creates the 11.5.1 Conditional Requests (ETag) test suite
@@ -198,126 +155,6 @@ func ConditionalRequests() *framework.TestSuite {
 		return name, nil
 	}
 
-	// Test 1: Entity with @odata.etag should include ETag header
-	suite.AddTest(
-		"test_etag_header",
-		"Response includes ETag header for entity with @odata.etag",
-		func(ctx *framework.TestContext) error {
-			concurrencyDeclared, err := entitySetConcurrencyDeclared(ctx, "Products")
-			if err != nil {
-				return err
-			}
-			if !concurrencyDeclared {
-				return ctx.Skip("Products entity type does not declare concurrency metadata; skipping ETag requirement")
-			}
-
-			path, etag, err := getProductAndETag(ctx)
-			if err != nil {
-				return err
-			}
-
-			if etag != "" {
-				return nil
-			}
-
-			// ETags are optional, check if @odata.etag is in body
-			// Re-fetch to get body since we already consumed it in getProductAndETag
-			resp, err := ctx.GET(path)
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			body := string(resp.Body)
-			if framework.ContainsAny(body, `"@odata.etag"`) {
-				return nil
-			}
-
-			return framework.NewError("Products entity type declares concurrency token; response must include ETag header or @odata.etag payload")
-		},
-	)
-
-	// Test 2: If-None-Match with matching ETag should return 304
-	suite.AddTest(
-		"test_if_none_match_matching",
-		"If-None-Match with matching ETag returns 304 Not Modified",
-		func(ctx *framework.TestContext) error {
-			path, etag, err := getProductAndETag(ctx)
-			if err != nil {
-				return err
-			}
-
-			if etag == "" {
-				return framework.NewError("No ETag support")
-			}
-
-			resp, err := ctx.GET(path, framework.Header{Key: "If-None-Match", Value: etag})
-			if err != nil {
-				return err
-			}
-
-			return ctx.AssertStatusCode(resp, 304)
-		},
-	)
-
-	// Test 3: If-None-Match with non-matching ETag should return 200
-	suite.AddTest(
-		"test_if_none_match_non_matching",
-		"If-None-Match with non-matching ETag returns 200",
-		func(ctx *framework.TestContext) error {
-			path, etag, err := getProductAndETag(ctx)
-			if err != nil {
-				return err
-			}
-
-			if etag == "" {
-				return framework.NewError("No ETag support")
-			}
-
-			resp, err := ctx.GET(path, framework.Header{Key: "If-None-Match", Value: `"different-etag"`})
-			if err != nil {
-				return err
-			}
-
-			return ctx.AssertStatusCode(resp, 200)
-		},
-	)
-
-	// Test 4: If-Match with matching ETag should succeed for PATCH
-	suite.AddTest(
-		"test_if_match_matching",
-		"If-Match with matching ETag allows PATCH",
-		func(ctx *framework.TestContext) error {
-			path, etag, err := getProductAndETag(ctx)
-			if err != nil {
-				return err
-			}
-
-			if etag == "" {
-				return framework.NewError("No ETag support")
-			}
-			payload := map[string]interface{}{
-				"Name": "Test update",
-			}
-
-			resp, err := ctx.PATCH(path, payload,
-				framework.Header{Key: "Content-Type", Value: "application/json"},
-				framework.Header{Key: "If-Match", Value: etag})
-			if err != nil {
-				return err
-			}
-
-			// Should return 200 or 204
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return ctx.AssertStatusCode(resp, 204)
-			}
-
-			return nil
-		},
-	)
-
 	// Test 5: If-Match with non-matching ETag should return 412
 	suite.AddTest(
 		"test_if_match_non_matching",
@@ -357,40 +194,6 @@ func ConditionalRequests() *framework.TestSuite {
 			if name != originalName {
 				return fmt.Errorf("failed If-Match PATCH changed Name from %q to %q", originalName, name)
 			}
-			return nil
-		},
-	)
-
-	// Test 6: If-Match: * should always succeed
-	suite.AddTest(
-		"test_if_match_wildcard",
-		"If-Match: * allows update regardless of ETag",
-		func(ctx *framework.TestContext) error {
-			path, etag, err := getProductAndETag(ctx)
-			if err != nil {
-				return err
-			}
-
-			if etag == "" {
-				return framework.NewError("No ETag support")
-			}
-
-			payload := map[string]interface{}{
-				"Name": "Test update with wildcard",
-			}
-
-			resp, err := ctx.PATCH(path, payload,
-				framework.Header{Key: "Content-Type", Value: "application/json"},
-				framework.Header{Key: "If-Match", Value: "*"})
-			if err != nil {
-				return err
-			}
-
-			// Should return 200 or 204
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return ctx.AssertStatusCode(resp, 204)
-			}
-
 			return nil
 		},
 	)

@@ -1,7 +1,14 @@
 package v4_0
 
 import (
+	"bufio"
+	"bytes"
 	"fmt"
+	"io"
+	"mime"
+	"mime/multipart"
+	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
@@ -54,21 +61,17 @@ Accept: application/json
 		},
 	)
 
-	// Test 2: Batch processing stops after an error unless continue-on-error was requested.
-	suite.AddTest(
-		"test_independent_requests",
-		"Batch stops after the first failed request by default",
-		func(ctx *framework.TestContext) error {
-			firstSegment, err := getProductSegment(ctx, 0)
-			if err != nil {
-				return err
-			}
-			secondSegment, err := getProductSegment(ctx, 1)
-			if err != nil {
-				return err
-			}
-			invalidSegment := nonExistingEntitySegment("Products")
-			batchBody := fmt.Sprintf(`--batch_boundary
+	checkContinuation := func(ctx *framework.TestContext, wantPreference bool) error {
+		firstSegment, err := getProductSegment(ctx, 0)
+		if err != nil {
+			return err
+		}
+		secondSegment, err := getProductSegment(ctx, 1)
+		if err != nil {
+			return err
+		}
+		invalidSegment := nonExistingEntitySegment("Products")
+		batchBody := fmt.Sprintf(`--batch_boundary
 Content-Type: application/http
 Content-Transfer-Encoding: binary
 
@@ -94,26 +97,61 @@ Accept: application/json
 
 --batch_boundary--`, firstSegment, invalidSegment, secondSegment)
 
-			resp, err := ctx.POSTRaw("/$batch", []byte(batchBody), "multipart/mixed; boundary=batch_boundary")
+		headers := []framework.Header{{Key: "OData-MaxVersion", Value: "4.0"}}
+		if wantPreference {
+			headers = append(headers, framework.Header{Key: "Prefer", Value: "odata.continue-on-error"})
+		}
+		resp, err := ctx.POSTRaw("/$batch", []byte(batchBody), "multipart/mixed; boundary=batch_boundary", headers...)
+		if err != nil {
+			return err
+		}
+		if err := ctx.AssertStatusCode(resp, 200); err != nil {
+			return err
+		}
+		media, params, err := mime.ParseMediaType(resp.Headers.Get("Content-Type"))
+		if err != nil || media != "multipart/mixed" || params["boundary"] == "" {
+			return fmt.Errorf("invalid multipart batch response")
+		}
+		reader := multipart.NewReader(bytes.NewReader(resp.Body), params["boundary"])
+		var statuses []int
+		for {
+			part, err := reader.NextPart()
+			if err == io.EOF {
+				break
+			}
 			if err != nil {
 				return err
 			}
-
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
+			inner, err := http.ReadResponse(bufio.NewReader(part), nil)
+			if err != nil {
 				return err
 			}
-
-			// The third request must not execute after the 404.
-			successCount := strings.Count(string(resp.Body), "HTTP/1.1 200")
-			notFoundCount := strings.Count(string(resp.Body), "HTTP/1.1 404")
-
-			if successCount != 1 || notFoundCount != 1 {
-				return fmt.Errorf("expected one 200 then one 404 and no third response; got %d successes and %d failures", successCount, notFoundCount)
+			statuses = append(statuses, inner.StatusCode)
+			if _, err := io.Copy(io.Discard, inner.Body); err != nil {
+				inner.Body.Close()
+				return err
 			}
-
-			return nil
-		},
-	)
+			if err := inner.Body.Close(); err != nil {
+				return err
+			}
+		}
+		stopped := slices.Equal(statuses, []int{200, 404})
+		continued := slices.Equal(statuses, []int{200, 404, 200})
+		applied := strings.Contains(strings.ToLower(resp.Headers.Get("Preference-Applied")), "odata.continue-on-error")
+		if !wantPreference && (!stopped || applied) {
+			return fmt.Errorf("default batch must stop on error, got %v", statuses)
+		}
+		if wantPreference && ((!continued && !stopped) || (applied && !continued)) {
+			return fmt.Errorf("invalid continuation for preference: %v, applied=%t", statuses, applied)
+		}
+		return nil
+	}
+	suite.AddTest("test_independent_requests", "Batch stops after the first failed request by default", func(ctx *framework.TestContext) error {
+		return checkContinuation(ctx, false)
+	})
+	suite.AddTest("test_continue_on_error", "A batch continues after failure if the service applies continue-on-error", func(ctx *framework.TestContext) error {
+		return checkContinuation(ctx, true)
+	})
 
 	// Test 3: Error responses in batch have proper format
 	suite.AddTest(

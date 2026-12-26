@@ -18,6 +18,7 @@ func HeaderAccept() *framework.TestSuite {
 	)
 
 	registerHeaderAcceptTests(suite)
+	framework.RegisterAcceptCharsetTests(suite, "4.0")
 	return suite
 }
 
