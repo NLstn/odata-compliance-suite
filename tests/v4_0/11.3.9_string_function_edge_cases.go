@@ -13,7 +13,7 @@ func StringFunctionEdgeCases() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.9 String Function Edge Cases",
 		"Tests edge cases and boundary conditions for string functions in filter expressions",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_BuiltinFilterOperations",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc371341773",
 	)
 	RegisterStringFunctionEdgeCasesTests(suite)
 	return suite

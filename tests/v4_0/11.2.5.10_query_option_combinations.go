@@ -70,7 +70,7 @@ func QueryOptionCombinations() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.10 Query Option Combinations",
 		"Tests valid and invalid combinations of query options according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_SystemQueryOptions",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_System_Query_Options",
 	)
 
 	// Test 1: $filter with $select

@@ -155,7 +155,7 @@ func ConditionalRequests() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.5.1 Conditional Requests (ETag)",
 		"Tests conditional request handling with ETags according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ConditionalRequests",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374645",
 	)
 
 	// Helper function to get product path and ETag for each test

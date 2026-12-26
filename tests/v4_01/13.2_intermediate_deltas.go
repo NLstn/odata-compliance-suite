@@ -17,7 +17,7 @@ func IntermediateDeltas() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"13.2 OData 4.01 Intermediate Deltas",
 		"Validates 4.01 navigation null comparisons, nested $select, special-octet aliases, and optional 4.01 URL/query extensions.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_OData401IntermediateConformanceLevel",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_OData401IntermediateConformanceLevel",
 	)
 
 	suite.AddTestWithCapabilities(

@@ -14,7 +14,7 @@ func CaseInsensitiveSystemQueryOptions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.17 Case-Insensitive System Query Options",
 		"Validates OData 4.01 requirement that system query option names are case-insensitive and may be specified without the $ prefix.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptions",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_SystemQueryOptions",
 	)
 
 	suite.AddTest(

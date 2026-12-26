@@ -15,7 +15,7 @@ func GuidType() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.5 GUID Type",
 		"Tests handling of Edm.Guid primitive type including UUID format (8-4-4-4-12 hex digits), filtering, and metadata representation per RFC 4122.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_PrimitiveTypes",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752517",
 	)
 
 	suite.AddTest(

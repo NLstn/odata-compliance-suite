@@ -13,7 +13,7 @@ func PropertyAccess() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.3 Addressing Individual Properties",
 		"Tests addressing and accessing individual properties according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_AddressingIndividualProperties",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752349",
 	)
 
 	// Test 1: Access a primitive property

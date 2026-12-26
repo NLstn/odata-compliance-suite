@@ -15,7 +15,7 @@ func FilterArithmeticFunctions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.3 Arithmetic Functions in $filter",
 		"Tests arithmetic operators and math functions (add, sub, mul, div, mod, ceiling, floor, round) in filter expressions",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_BuiltinFilterOperations",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc444868683",
 	)
 
 	suite.AddTest("test_add_operator", "add performs addition",

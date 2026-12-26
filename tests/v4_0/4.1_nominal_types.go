@@ -16,7 +16,7 @@ func NominalTypes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"4.1 Nominal Types",
 		"Tests that nominal types have proper names and use qualified names correctly in metadata.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752514",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Nominal_Types",
 	)
 
 	suite.AddTest(

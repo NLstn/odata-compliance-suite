@@ -14,7 +14,7 @@ func RequestingEntities() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.1 Requesting Individual Entities",
 		"Tests requesting individual entities with various methods",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_RequestingIndividualEntities",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752284",
 	)
 
 	registerRequestingEntitiesTests(suite)

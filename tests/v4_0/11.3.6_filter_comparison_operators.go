@@ -13,7 +13,7 @@ func FilterComparisonOperators() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.6 Comparison Operators in $filter",
 		"Tests comparison operators (eq, ne, gt, ge, lt, le) in filter expressions",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_ComparisonOperators",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc444868671",
 	)
 
 	// Test 1: eq (equals) operator

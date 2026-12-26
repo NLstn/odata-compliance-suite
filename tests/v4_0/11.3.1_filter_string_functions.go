@@ -11,7 +11,7 @@ func FilterStringFunctions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.1 String Functions in $filter",
 		"Tests string functions (contains, startswith, endswith, length, etc.) in filter expressions",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_BuiltinFilterOperations",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc371341773",
 	)
 
 	// Test 1: contains function

@@ -16,7 +16,7 @@ func NumericBoundaryTests() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.1.5 Numeric Boundary Tests",
 		"Tests boundary values and special cases for numeric primitive types (Int64, Decimal, Double, Single).",
-		"https://docs.oasis-open.org/odata/odata-csdl-xml/v4.0/os/odata-csdl-xml-v4.0-os.html#_Toc372793863",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752517",
 	)
 
 	// OData JSON 4.0 §7.1: absent IEEE754Compatible=true, Edm.Int64 is

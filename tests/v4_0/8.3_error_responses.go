@@ -14,7 +14,7 @@ func ErrorResponses() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.3 Error Responses",
 		"Tests error response format and structure according to OData v4 specification",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ErrorResponse",
+		"https://docs.oasis-open.org/odata/odata-json-format/v4.0/errata03/os/odata-json-format-v4.0-errata03-os-complete.html#_Toc453766668",
 	)
 
 	registerErrorResponseTests(suite)

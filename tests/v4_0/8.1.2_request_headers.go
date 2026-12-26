@@ -13,7 +13,7 @@ func RequestHeaders() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.1.2 Request Headers",
 		"Tests proper handling of OData request headers including Accept, Content-Type, OData-MaxVersion, and other standard HTTP request headers.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_RequestHeaders",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752226",
 	)
 
 	suite.AddTest(

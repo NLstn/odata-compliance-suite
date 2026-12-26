@@ -1,55 +1,51 @@
 # Maintaining spec coverage
 
-The [generated matrix](../SPEC_COVERAGE.md) is a navigation aid for standards
-work, separate from runtime results and the suite coverage bands. Its input is
-the real runner registry and pinned OASIS document headings, not a second list
-of test names. It includes Protocol, URL Conventions, JSON Format and CSDL for
-4.0, 4.01 and 4.02; aggregation extensions, vocabularies and other documents
-are not in this initial heading catalog and their registered tests are listed
-separately. The 4.02 edition is Committee Specification 01.
+The [generated matrix](../SPEC_COVERAGE.md) combines the real runner registry,
+a pinned OASIS heading catalog, and the reviewed requirement ledger in
+`reviews.json`. It includes Protocol, URL Conventions, JSON Format and CSDL
+for 4.0, 4.01 and 4.02. The 4.02 edition is Committee Specification 01.
+Aggregation extensions and vocabularies have separate versions and are listed
+outside the core inventory. Their links still need a separate catalog audit.
 
-## From heading to requirement
+## Workflow: start at the beginning
 
-1. Start with a priority behavior (data integrity, version negotiation,
-   filtering, paging, batch atomicity, interoperability). Use the matrix to
-   find the appropriate sections, including those with no direct reference.
-2. Read the actual edition and identify individual service obligations,
-   distinguishing unconditional MUSTs, conditional requirements, SHOULDs, and
-   optional capabilities. Do not treat informative or client-only text as a
-   service obligation. Compare the three editions independently; not every
-   difference requires a separate implementation.
-3. Inspect the existing assertions, test fixtures and capability checks.
-   Record the exact case that is tested and any remaining gap. A passing test
-   that only checks an HTTP status is not proof of correct semantics.
+1. Proceed through 4.0 Protocol in section order, then URL Conventions, CSDL
+   and JSON Format. Repeat for 4.01 and 4.02, explicitly reviewing additions
+   and changed behavior. Cross-references are useful; they do not automatically
+   credit a different edition.
+2. Read the actual section. Split its service obligations into individual
+   behaviors, distinguish mandatory/conditional requirements from recommended
+   and optional behavior, and mark sections without standalone service
+   requirements. Do not treat examples or client-only text as obligations.
+3. Inspect existing cases, fixtures and assertions before adding tests.
+   Record exact case IDs, not just suite names. A passing status-only
+   assertion may miss incorrect behavior. Use the ledger statuses:
+   **no standalone obligation**, **partial**, **gap**, or **covered** (only
+   when all the described requirement's applicable cases have evidence).
+   These statuses describe test evidence, not the result of a server run.
 4. Add or correct black-box tests with deterministic fixtures and a
-   spec-derived oracle. Check valid cases, negative cases and persisted state
-   for rejected writes. Only skip optional features when the relevant
-   capability is absent; do not hide mandatory failures.
-5. Run the tests against the reference service for the applicable versions.
-   Fix a confirmed server violation in go-odata, pin the companion candidate
-   suite in its CI, and require the database matrix to pass. Do not get green
-   by loosening a correct assertion.
+   spec-derived oracle. Include valid, negative and persisted-state cases as
+   applicable. If a capability is optional, test advertised support or the
+   permitted unsupported response; do not hide mandatory failures.
+5. Run the tests on the applicable protocol versions. Fix confirmed server
+   violations in go-odata, pin the companion candidate suite in its CI, and
+   require the database matrix to pass. Do not loosen a correct assertion
+   just to get green.
 
-For example, the open payload-version issue (#80) already has create,
-invalid/repeated-version, async rejection and batch inheritance tests in
-the registry. Review their assertions rather than duplicating them. Check
-4.02 request-payload versioning and version inheritance separately: it has
-a protocol negotiation suite and JSON batch tests, but no dedicated
-positive/negative payload-version validation in the 4.02 registry.
-
-The first-pass matrix intentionally does **not** assign a normative coverage
-percentage or mark sections fully tested. Direct links are verified against
-the heading inventory, not against each normative sentence. Candidate anchors
-are never counted as resolved. Tests linked to a different edition require
-review, not automatic inheritance. A future requirement-level inventory may
-add explicit reviewed test IDs and applicability after the assertions have
-been examined.
+The initial review covers the opening 4.0 Protocol sections 1–4.3; section 5
+is next. The ledger records remaining gaps even for sections that have
+already been reviewed. Other sections are unreviewed, not necessarily
+unimplemented. A primary reference is navigation only: a suite may exercise
+multiple requirements in neighboring documents or sections. Use the exact
+test IDs in the ledger to record that evidence as it is reviewed.
 
 ## Regeneration
 
-When adding or changing tests, regenerate the Markdown using
-`go run . --coverage-matrix > SPEC_COVERAGE.md`. The unit test fails if the
-committed report drifts. No server, network, or external dependencies are needed.
+When adding or changing tests or the ledger, regenerate the Markdown using
+`go run . --coverage-matrix > SPEC_COVERAGE.md`. Unit tests fail when a core
+suite reference is not pinned to an actual same-edition section, a reviewed
+section or cited test ID does not exist, or the committed report drifts. No
+server, network, or external dependencies are needed for report generation.
 
 The JSON catalog contains numbered headings and heading IDs only, obtained
 from the pinned OASIS documents listed in it. The sources are linked in the
@@ -58,3 +54,17 @@ matrix. To refresh after an intentional edition change, update the URLs in
 to OASIS required), review the catalog diff, and regenerate. Never refresh
 against a moving draft without reviewing applicability. The catalog is not a
 copy of normative requirement text.
+
+## Mapping and duplicate tests
+
+The rendered matrix is intentionally section-to-case only. A case may be
+evidence for several sections, but it runs only once. Detailed review notes
+stay in the ledger source. An initial mapping is inherited from a suite's
+reference and is not yet a verified assertion mapping.
+
+During review, compare the actual request, headers, fixture, expected result,
+and capability guard before consolidating duplicates. Preserve stronger
+assertions and meaningful differences between versions. For the opening
+Protocol review, redundant discovery checks in the introduction/conformance
+suites were consolidated into the existing service and metadata document
+suites. Retain the distinct default-format smoke and explicit Accept tests.

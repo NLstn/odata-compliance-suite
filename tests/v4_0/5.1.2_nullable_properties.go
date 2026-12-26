@@ -13,7 +13,7 @@ func NullableProperties() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.2 Nullable Properties",
 		"Tests handling of nullable properties including null values in filters and responses.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_Nullable",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Attribute_Nullable",
 	)
 
 	// Test 1: Create entity with null value in nullable property

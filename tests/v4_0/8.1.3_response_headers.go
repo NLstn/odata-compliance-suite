@@ -11,7 +11,7 @@ func ResponseHeaders() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.1.3 Response Headers",
 		"Tests that OData services return proper response headers including Content-Type, OData-Version, and other required headers.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ResponseHeaders",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752235",
 	)
 
 	suite.AddTest(

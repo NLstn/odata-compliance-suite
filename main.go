@@ -291,6 +291,7 @@ func main() {
 		"11.2.1_crossjoin":              {framework.LevelAdvanced, "Advanced Querying"},
 		"11.2.1_key_as_segments":        {framework.LevelMinimal, "Entity Read"},
 		"11.2.1_additional_paths_4_01":  {framework.LevelAdvanced, "Resource Paths"},
+		"4.1_entity_identity":           {framework.LevelMinimal, "Entity Read"},
 		"11.2.2_canonical_url":          {framework.LevelMinimal, "Entity Read"},
 		"11.2.3_property_access":        {framework.LevelMinimal, "Entity Read"},
 		"11.2.4_collection_operations":  {framework.LevelMinimal, "Entity Read"},

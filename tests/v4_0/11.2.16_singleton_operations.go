@@ -13,7 +13,7 @@ func SingletonOperations() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.16 Singleton Operations",
 		"Tests singleton entity operations including GET, PATCH, PUT and proper error responses for invalid operations (POST, DELETE).",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_Singletons",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752284",
 	)
 
 	// Test 1: GET singleton returns 200

@@ -12,7 +12,7 @@ func HeaderODataVersion() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.6 Header OData-Version",
 		"Tests OData 4.01 version negotiation behavior for default responses and explicit 4.01 negotiation.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_HeaderODataVersion",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_HeaderODataVersion",
 	)
 
 	suite.AddTest(

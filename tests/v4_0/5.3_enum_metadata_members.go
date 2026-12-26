@@ -13,7 +13,7 @@ func EnumMetadataMembers() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.3 Enumeration Types - Metadata Members",
 		"Verifies that enum metadata reflects actual enum values and configured namespace.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#sec_EnumerationType",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Element_edm:Member",
 	)
 
 	suite.AddTest(

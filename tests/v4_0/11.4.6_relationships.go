@@ -15,7 +15,7 @@ func Relationships() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.6 Managing Relationships",
 		"Tests relationship management (creating, updating, deleting links) according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ManagingRelationships",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752303",
 	)
 
 	// Helper functions to get fresh entity IDs for each test

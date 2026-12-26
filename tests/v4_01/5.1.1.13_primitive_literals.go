@@ -17,7 +17,7 @@ func PrimitiveLiterals() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.1.1.13 OData 4.01 Primitive Literals",
 		"Validates OData 4.01 unprefixed duration and enumeration literals, string-to-primitive casts, and empty action bodies while preserving 4.0 syntax compatibility.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_PrimitiveLiterals",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_PrimitiveLiterals",
 	)
 
 	queryIDs := func(ctx *framework.TestContext, filter string, maxVersion string) ([]string, error) {

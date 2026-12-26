@@ -13,7 +13,7 @@ func MetadataLevels() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.7 Metadata Levels",
 		"Tests odata.metadata parameter values according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_metadataURLs",
+		"https://docs.oasis-open.org/odata/odata-json-format/v4.0/errata03/os/odata-json-format-v4.0-errata03-os-complete.html#_Toc453766617",
 	)
 
 	// Test 1: odata.metadata=minimal (default)

@@ -15,7 +15,7 @@ func InstanceAnnotations() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.6 Annotations",
 		"Tests handling of instance annotations, control information, and custom annotations in OData responses.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_InstanceAnnotations",
+		"https://docs.oasis-open.org/odata/odata-json-format/v4.0/errata03/os/odata-json-format-v4.0-errata03-os-complete.html#_Instance_Annotations",
 	)
 
 	// Test 1: Standard @odata.context annotation

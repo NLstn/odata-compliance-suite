@@ -13,7 +13,7 @@ func CollectionOperations() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.4 Collection Operations",
 		"Validates addressing entity collections and understanding the difference between collections and single entities",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_AddressingEntities",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752340",
 	)
 
 	// Test 1: Collection returns array with value property

@@ -343,6 +343,11 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 			Suite:   v4_0.CrossJoin,
 		})
 		testSuites = append(testSuites, TestSuiteInfo{
+			Name:    "4.1_entity_identity",
+			Version: "4.0",
+			Suite:   v4_0.EntityIdentity,
+		})
+		testSuites = append(testSuites, TestSuiteInfo{
 			Name:    "11.2.2_canonical_url",
 			Version: "4.0",
 			Suite:   v4_0.CanonicalURL,

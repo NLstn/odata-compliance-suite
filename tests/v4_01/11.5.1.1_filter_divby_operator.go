@@ -15,7 +15,7 @@ func FilterDivByOperator() *framework.TestSuite {
 		"11.5.1.1 divby Arithmetic Operator",
 		"Validates the OData 4.01 'divby' decimal division operator in $filter expressions. "+
 			"divby performs floating-point division, in contrast to 'div' which performs integer division.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_ArithmeticOperators",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_ArithmeticOperators",
 	)
 
 	// Test 1: divby returns 200 for a valid filter (OData 4.01 negotiated)

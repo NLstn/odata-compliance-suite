@@ -12,7 +12,7 @@ func QueryFilter() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.1 System Query Option $filter",
 		"Tests $filter query option according to OData v4 specification, including equality, comparison, and logical operators.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_SystemQueryOptionfilter",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374625",
 	)
 
 	// Test 1: Basic eq (equals) operator with string

@@ -12,7 +12,7 @@ func UpdateEntity() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.3 Update an Entity",
 		"Tests PATCH and PUT operations for updating entities according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_UpdateanEntity",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Update_an_Entity",
 	)
 
 	// Test 1: PATCH updates specified properties only

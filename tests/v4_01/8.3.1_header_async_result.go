@@ -15,7 +15,7 @@ func HeaderAsyncResult() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.3.1 Header AsyncResult",
 		"Validates that OData 4.01 asynchronous final responses include the AsyncResult header.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_HeaderAsyncResult",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_HeaderAsyncResult",
 	)
 
 	suite.AddTest(

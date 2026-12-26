@@ -11,7 +11,7 @@ func CacheControlHeader() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.1 Cache-Control Header",
 		"Validates Cache-Control header handling for HTTP caching according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_HeaderCacheControl",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752279",
 	)
 
 	suite.AddTest(

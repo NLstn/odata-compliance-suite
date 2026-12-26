@@ -14,7 +14,7 @@ func QueryFormat() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.6 System Query Option $format",
 		"Tests $format query option for specifying response format according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_SystemQueryOptionformat",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752293",
 	)
 
 	// Test 1: $format=json returns JSON

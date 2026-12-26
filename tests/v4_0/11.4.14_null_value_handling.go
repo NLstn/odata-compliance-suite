@@ -11,7 +11,7 @@ func NullValueHandling() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.14 Null Value Handling",
 		"Tests that the service properly handles null values in entity creation, updates, and filtering.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374669",
 	)
 
 	var createdID string

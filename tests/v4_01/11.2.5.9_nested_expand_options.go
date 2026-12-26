@@ -14,7 +14,7 @@ func NestedExpandOptions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.9 Nested Expand with Query Options",
 		"Validates nested $expand options including multi-option combinations, nested multi-level expands, $count, and $levels in OData v4.01.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptionexpand",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_SystemQueryOptionexpand",
 	)
 
 	suite.AddTest("test_expanded_top_with_parent_select", "Expanded $top applies per parent with or without projection", func(ctx *framework.TestContext) error {

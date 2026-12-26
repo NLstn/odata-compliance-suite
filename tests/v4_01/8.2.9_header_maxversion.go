@@ -12,7 +12,7 @@ func HeaderMaxVersion() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.9 Header OData-MaxVersion",
 		"Tests OData 4.01 max-version negotiation for default requests and negotiation with an OData 4.02 client.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part1-protocol.html#sec_HeaderODataMaxVersion",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_HeaderODataMaxVersion",
 	)
 
 	suite.AddTest(

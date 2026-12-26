@@ -13,7 +13,7 @@ func AddressingOperations() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.10 Addressing Operations",
 		"Tests addressing bound and unbound actions and functions according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_AddressingOperations",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752346",
 	)
 
 	// Test 1: Unbound function is addressable

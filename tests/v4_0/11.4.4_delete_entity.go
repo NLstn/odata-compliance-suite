@@ -12,7 +12,7 @@ func DeleteEntity() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.4 Delete an Entity",
 		"Tests DELETE operations for removing entities according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_DeleteanEntity",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752302",
 	)
 
 	// Test 1: DELETE returns 204 No Content on success

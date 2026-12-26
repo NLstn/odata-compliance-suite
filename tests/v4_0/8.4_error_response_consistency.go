@@ -13,7 +13,7 @@ func ErrorResponseConsistency() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.4 Error Response Consistency",
 		"Tests that error responses are consistent and follow the OData error response format.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ErrorResponse",
+		"https://docs.oasis-open.org/odata/odata-json-format/v4.0/errata03/os/odata-json-format-v4.0-errata03-os-complete.html#_Toc453766668",
 	)
 
 	invalidProductPath := nonExistingEntityPath("Products")

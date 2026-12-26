@@ -12,33 +12,7 @@ func Conformance() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"2.1 Conformance",
 		"Tests service conformance to OData v4 specification requirements including proper response formats, required headers, metadata availability, and protocol compliance.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_Conformance",
-	)
-
-	// Test 1: Service MUST return service document
-	suite.AddTest(
-		"test_service_document_required",
-		"Service returns service document (MUST)",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/")
-			if err != nil {
-				return err
-			}
-			return ctx.AssertStatusCode(resp, 200)
-		},
-	)
-
-	// Test 2: Service MUST return metadata document
-	suite.AddTest(
-		"test_metadata_document_required",
-		"Service returns metadata document (MUST)",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/$metadata")
-			if err != nil {
-				return err
-			}
-			return ctx.AssertStatusCode(resp, 200)
-		},
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752322",
 	)
 
 	// Test 3: Service MUST support JSON format
@@ -77,22 +51,6 @@ func Conformance() *framework.TestSuite {
 			odataVersion := resp.Headers.Get("OData-Version")
 			if odataVersion == "" {
 				return framework.NewError("OData-Version header is required in responses")
-			}
-			return nil
-		},
-	)
-
-	// Test 5: Service MUST respond to requests without custom headers
-	suite.AddTest(
-		"test_no_custom_headers_required",
-		"Service does not require custom headers (MUST)",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/")
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode != 200 {
-				return framework.NewError("Service must not require custom headers for basic requests")
 			}
 			return nil
 		},

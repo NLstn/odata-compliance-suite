@@ -13,7 +13,7 @@ func CreateEntity() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.2 Create an Entity (POST)",
 		"Tests entity creation according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_CreateanEntity",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752299",
 	)
 
 	// Track created IDs for cleanup

@@ -12,7 +12,7 @@ func OrderByComputedProperties() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.11 OrderBy with Computed Properties",
 		"Validates $orderby functionality with computed properties from $compute query option (OData v4.01 feature).",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptioncompute",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_SystemQueryOptioncompute",
 	)
 
 	// Test 1: Compute a property and order by it — verify ascending sort order.

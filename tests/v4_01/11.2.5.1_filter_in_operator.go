@@ -13,7 +13,7 @@ func InOperator() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.1 $filter In Operator",
 		"Validates the OData 4.01 in operator in $filter expressions, including successful membership filtering and required 400 responses for invalid expressions.",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_in",
+		"https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_In",
 	)
 
 	suite.AddTest(

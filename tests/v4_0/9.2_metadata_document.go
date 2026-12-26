@@ -93,7 +93,7 @@ func MetadataDocument() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"9.2 Metadata Document",
 		"Tests metadata document structure and format, including XML validity, required elements, and Content-Type headers according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_MetadataDocumentRequest",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Metadata_Document_Request",
 	)
 
 	// Test 1: Metadata document is accessible at $metadata

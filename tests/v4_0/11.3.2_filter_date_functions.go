@@ -16,7 +16,7 @@ func FilterDateFunctions() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.3.2 Date and Time Functions in $filter",
 		"Tests date/time functions (year, month, day, hour, minute, second, fractionalseconds, date, time, now, mindatetime, maxdatetime, totaloffsetminutes, totalseconds) in filter expressions",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_BuiltinFilterOperations",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc371341783",
 	)
 
 	suite.AddTest("test_year_function", "year() extracts the year from a DateTimeOffset",

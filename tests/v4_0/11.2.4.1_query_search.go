@@ -13,7 +13,7 @@ func QuerySearch() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.4.1 System Query Option $search",
 		"Tests $search query option for free-text search according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_SystemQueryOptionsearch",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374633",
 	)
 
 	// Test 1: a single term returns the products that contain it

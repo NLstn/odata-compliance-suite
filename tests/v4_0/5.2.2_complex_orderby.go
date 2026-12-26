@@ -12,7 +12,7 @@ func ComplexOrderBy() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"5.2.2 Complex Type Ordering",
 		"Validates that nested complex properties can be used in $orderby expressions.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ComplexType",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752361",
 	)
 
 	suite.AddTest(

@@ -14,7 +14,7 @@ func AddressingEntities() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.1 Addressing Entities",
 		"Tests various ways to address entities according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_AddressingEntities",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752340",
 	)
 	readCap := []framework.RequiredCapability{framework.Require(framework.CapRead, "Products")}
 	readByKeyCaps := []framework.RequiredCapability{
@@ -262,7 +262,7 @@ func CrossJoin() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.1 Cross-Join Queries",
 		"Tests the optional cross-join resource when implemented.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_AddressingtheCrossJoinofEntitySets",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752354",
 	)
 	// $crossjoin(E1,E2) addresses the Cartesian product of two entity sets (OData Part 2 §4.15).
 	// Cross-join is a SHOULD in the Advanced conformance level, so a service

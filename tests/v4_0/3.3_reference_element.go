@@ -12,7 +12,7 @@ func ReferenceElement() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"3.3 Element edmx:Reference",
 		"Validates edmx:Reference elements that reference external CSDL documents according to the OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752503",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Element_edmx:Reference",
 	)
 
 	// Test: Validate edmx:Reference element structure if present

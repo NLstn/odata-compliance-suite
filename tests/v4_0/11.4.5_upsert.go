@@ -12,7 +12,7 @@ func Upsert() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.4.5 Upsert Operations",
 		"Tests upsert (PUT) operations according to OData v4 specification.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_UpsertanEntity",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Upsert_an_Entity",
 	)
 
 	// Test 1: PUT to existing entity updates it

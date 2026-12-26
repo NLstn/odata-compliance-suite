@@ -13,7 +13,7 @@ func HeaderIfMatch() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.2.2 If-Match Header",
 		"Tests If-Match and If-None-Match headers for optimistic concurrency control.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_HeaderIfMatch",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752230",
 	)
 
 	suite.AddTest(

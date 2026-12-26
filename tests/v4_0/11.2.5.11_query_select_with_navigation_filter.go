@@ -13,7 +13,7 @@ func QuerySelectWithNavigationFilter() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.5.11 System Query Option $select with Navigation Property Filters",
 		"Tests $select combined with $filter on navigation properties to ensure proper SQL generation with qualified column names",
-		"https://docs.oasis-open.org/odata/odata/v4.01/odata-v4.01-part2-url-conventions.html#sec_SystemQueryOptionselect",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752360",
 	)
 	RegisterQuerySelectWithNavigationFilterTests(suite)
 	return suite

@@ -11,7 +11,7 @@ func BuiltInAbstractTypes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"4.5 Built-In Abstract Types",
 		"Tests built-in abstract types (Edm.PrimitiveType, Edm.ComplexType, Edm.EntityType) and ensures they are not used where concrete types are required.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Toc453752518",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Built-In_Abstract_Types",
 	)
 
 	suite.AddTest(

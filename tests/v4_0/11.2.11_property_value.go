@@ -12,7 +12,7 @@ func PropertyValue() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"11.2.11 Property $value",
 		"Tests accessing raw property values using the $value path segment.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#sec_AddressingIndividualPropertiesofanEnt",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752350",
 	)
 
 	// Test 1: Access primitive property $value and verify it matches the property

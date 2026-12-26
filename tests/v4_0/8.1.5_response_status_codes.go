@@ -11,7 +11,7 @@ func ResponseStatusCodes() *framework.TestSuite {
 	suite := framework.NewTestSuite(
 		"8.1.5 Response Status Codes",
 		"Validates correct HTTP status codes for successful operations, client errors, and server errors.",
-		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#sec_ResponseStatusCodes",
+		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752241",
 	)
 
 	invalidProductPath := nonExistingEntityPath("Products")
