@@ -301,7 +301,6 @@ func main() {
 		"11.2.14_url_encoding":          {framework.LevelMinimal, "Entity Read"},
 		"11.2.15_entity_references":     {framework.LevelIntermediate, "Entity Read"},
 		"11.2.16_singleton_operations":  {framework.LevelMinimal, "Entity Read"},
-		"11.4.1_requesting_entities":    {framework.LevelMinimal, "Entity Read"},
 		"11.4.11_head_requests":         {framework.LevelMinimal, "HTTP Protocol"},
 		// --- Filtering ---
 		"11.2.5.1_query_filter":                         {framework.LevelIntermediate, "Filtering"},

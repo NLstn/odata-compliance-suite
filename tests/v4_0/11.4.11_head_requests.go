@@ -91,6 +91,16 @@ func HEADRequests() *framework.TestSuite {
 			if headCT != getCT {
 				return fmt.Errorf("Content-Type mismatch: HEAD=%q GET=%q", headCT, getCT)
 			}
+			if version := getResp.Headers.Get("OData-Version"); version == "" {
+				return fmt.Errorf("GET entity missing OData-Version")
+			} else if err := ctx.AssertHeader(headResp, "OData-Version", version); err != nil {
+				return err
+			}
+			if etag := getResp.Headers.Get("ETag"); etag != "" {
+				if err := ctx.AssertHeader(headResp, "ETag", etag); err != nil {
+					return err
+				}
+			}
 			return nil
 		},
 	)

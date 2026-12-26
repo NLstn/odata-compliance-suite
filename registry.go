@@ -17,6 +17,12 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.0 tests
 	if selectedVersion == "all" || selectedVersion == "4.0" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_requesting_data_4_0_entity", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.RequestingDataTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752283", "entity")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Requesting Data"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_requesting_data_4_0_query", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.RequestingDataTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752283", "query")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Requesting Data"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.1_metadata_requests_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
 			return framework.MetadataRequestTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752279")
 		}, ConformanceLevel: framework.LevelMinimal, Feature: "Metadata Requests"})
@@ -580,11 +586,6 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 			Suite:   v4_0.OrderByNavigationProperty,
 		})
 		testSuites = append(testSuites, TestSuiteInfo{
-			Name:    "11.4.1_requesting_entities",
-			Version: "4.0",
-			Suite:   v4_0.RequestingEntities,
-		})
-		testSuites = append(testSuites, TestSuiteInfo{
 			Name:    "11.4.2_create_entity",
 			Version: "4.0",
 			Suite:   v4_0.CreateEntity,
@@ -814,6 +815,12 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.01 tests
 	if selectedVersion == "all" || selectedVersion == "4.01" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_requesting_data_4_01_entity", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.RequestingDataTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_RequestingData", "entity")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Requesting Data"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_requesting_data_4_01_query", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.RequestingDataTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_RequestingData", "query")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Requesting Data"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.1_metadata_requests_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.MetadataRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_MetadataRequests")
 		}, ConformanceLevel: framework.LevelMinimal, Feature: "Metadata Requests"})
@@ -970,6 +977,12 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 	}
 
 	if selectedVersion == "all" || selectedVersion == "4.02" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_requesting_data_4_02_entity", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.RequestingDataTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#RequestingData", "entity")
+		}, ConformanceLevel: framework.LevelMinimal, Feature: "Requesting Data"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_requesting_data_4_02_query", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.RequestingDataTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#RequestingData", "query")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Requesting Data"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.1_metadata_requests_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.MetadataRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#MetadataRequests")
 		}, ConformanceLevel: framework.LevelMinimal, Feature: "Metadata Requests"})
