@@ -32,11 +32,18 @@ outside the core inventory. Their links still need a separate catalog audit.
    require the database matrix to pass. Do not loosen a correct assertion
    just to get green.
 
-The review covers 4.0 Protocol sections 1–10, 11.1, and the initial read operations in 11.2; individual property and raw value review is in progress. Metadata request assertions explicitly exercise all three editions. Context URL templates were independently exercised in 4.0, 4.01 and 4.02. The identical Accept-Charset rules have also been independently regression-tested in 4.01 and 4.02. The ledger records remaining gaps even for sections that have
-already been reviewed. Other sections are unreviewed, not necessarily
-unimplemented. A primary reference is navigation only: a suite may exercise
-multiple requirements in neighboring documents or sections. Use the exact
-test IDs in the ledger to record that evidence as it is reviewed.
+The ledger records the reviewed coverage and remaining gaps. Unreviewed
+sections are not necessarily unimplemented. A primary reference is navigation
+only: a suite may exercise multiple requirements in neighboring documents or
+sections. Use exact case IDs to record evidence.
+
+Versioned suites send their edition as the default OData-MaxVersion on
+requests, including continuation requests, unless a test explicitly overrides
+it. Negotiation suites leave this header unset by default so they can test
+the absence of a maximum version. Vocabulary tests retain their existing
+negotiation behavior. The maximum is a response cap, not proof that the server
+selected that edition; assertions about version-specific wire behavior should
+also verify the actual response version.
 
 ## Regeneration
 

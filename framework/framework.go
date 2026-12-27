@@ -20,10 +20,12 @@ type TestSuite struct {
 	Tests       []Test
 	Results     *TestResults
 	ServerURL   string
-	Debug       bool
-	Verbose     bool
-	Quiet       bool
-	Client      *http.Client
+	// MaxVersion caps responses to the suite edition unless explicitly overridden.
+	MaxVersion string
+	Debug      bool
+	Verbose    bool
+	Quiet      bool
+	Client     *http.Client
 	// Out is the writer for all human-readable progress and summary output.
 	// Defaults to os.Stdout; callers may redirect it to os.Stderr when structured
 	// report output owns stdout.
@@ -544,6 +546,9 @@ func (c *TestContext) requestWithOptions(method, path string, body interface{}, 
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
+	if c.suite.MaxVersion != "" {
+		req.Header.Set("OData-MaxVersion", c.suite.MaxVersion)
+	}
 	contentTypeSet := false
 	for _, h := range headers {
 		if strings.EqualFold(h.Key, "Content-Type") {
