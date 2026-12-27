@@ -105,6 +105,9 @@ func CheckExpandedTopWithSelect(ctx *TestContext, protocol string) error {
 			// A server-driven page may be shorter than the client limit, but
 			// it must still be a prefix of the ordered, limited collection.
 			hasContinuation := product.DescriptionsNextLink != "" || product.DescriptionsShortNextLink != ""
+			if len(got) == tc.top && hasContinuation {
+				return fmt.Errorf("%s: final expanded page must not continue beyond client top %d", product.Name, tc.top)
+			}
 			if len(got) > tc.top || (len(got) < tc.top && !hasContinuation) ||
 				!reflect.DeepEqual(got, want[:len(got)]) {
 				return fmt.Errorf("%s in OData %s (parentSelect=%t childSelect=%t metadata=%s): nested $top=%d got %v, want %v", product.Name, protocol, tc.parentSelect, tc.childSelect, tc.metadata, tc.top, got, want[:tc.top])

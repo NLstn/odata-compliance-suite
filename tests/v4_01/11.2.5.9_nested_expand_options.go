@@ -20,6 +20,7 @@ func NestedExpandOptions() *framework.TestSuite {
 	suite.AddTest("test_expanded_top_with_parent_select", "Expanded $top applies per parent with or without projection", func(ctx *framework.TestContext) error {
 		return framework.CheckExpandedTopWithSelect(ctx, "4.01")
 	})
+	framework.AddExpandedClientLimitTests(suite, "4.01")
 
 	suite.AddTest(
 		"test_expand_with_filter_select_and_orderby",
