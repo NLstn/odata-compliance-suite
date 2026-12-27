@@ -855,6 +855,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_operation_selection_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.OperationSelectionRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptionselect")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_annotation_selection_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.AnnotationSelectionRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptionselect")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_expanded_property_options_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.ExpandedPropertyOptionTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptionselect")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
@@ -1046,6 +1049,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_operation_selection_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.OperationSelectionRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#SystemQueryOptionselect")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_annotation_selection_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.AnnotationSelectionRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#SystemQueryOptionselect")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_expanded_property_options_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.ExpandedPropertyOptionTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#SystemQueryOptionselect")
