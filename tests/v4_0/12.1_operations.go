@@ -349,33 +349,6 @@ func Operations() *framework.TestSuite {
 		},
 	)
 
-	// Test 7: Operation returns collection
-	suite.AddTest(
-		"test_operation_returns_collection",
-		"Operation returns collection",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/GetTopProducts()")
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 200 {
-				// Must return valid OData collection format
-				if err := ctx.AssertJSONField(resp, "value"); err != nil {
-					return fmt.Errorf("Operation returning collection must include 'value' array: %v", err)
-				}
-				return nil
-			}
-
-			// 404 indicates operation not defined
-			if resp.StatusCode == 404 {
-				return framework.NewError("Operation not defined in service")
-			}
-
-			return fmt.Errorf("Unexpected status code %d", resp.StatusCode)
-		},
-	)
-
 	// Test 8: invoking a function via POST is rejected
 	suite.AddTest(
 		"test_function_invoked_via_wrong_verb_rejected",

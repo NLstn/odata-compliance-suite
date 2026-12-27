@@ -44,23 +44,5 @@ func DeleteEntity() *framework.TestSuite {
 		return ctx.AssertStatusCode(second, 404)
 	})
 
-	// Test 2: DELETE to non-existent entity returns 404
-	suite.AddTest(
-		"test_delete_nonexistent",
-		"DELETE to non-existent entity returns 404",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.DELETE("/Products(00000000-0000-0000-0000-000000000000)")
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode != 404 {
-				return fmt.Errorf("expected status 404, got %d", resp.StatusCode)
-			}
-
-			return nil
-		},
-	)
-
 	return suite
 }

@@ -32,25 +32,6 @@ func DeepInsert() *framework.TestSuite {
 		"https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374652",
 	)
 
-	// Test 1: A deep insert (entity with inline related entities) returns 201 Created.
-	suite.AddTest(
-		"test_deep_insert_status",
-		"Deep insert with nested entities returns 201 Created",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildDeepInsertPayload(ctx, "Deep Insert Status Product", 50.00)
-			if err != nil {
-				return err
-			}
-
-			resp, err := ctx.POST("/Products", payload, framework.Header{Key: "Content-Type", Value: "application/json"})
-			if err != nil {
-				return err
-			}
-
-			return ctx.AssertStatusCode(resp, 201)
-		},
-	)
-
 	// Test 2: The related entities supplied inline are actually created and
 	// linked to the new parent. This is verified by reading the parent back with
 	// $expand and confirming the nested entities are present.
@@ -83,6 +64,33 @@ func DeepInsert() *framework.TestSuite {
 				return framework.NewError("created entity response is missing ID")
 			}
 
+			if created["Name"] != name || resp.Headers.Get("Location") == "" {
+				return fmt.Errorf("create response must identify the inserted parent")
+			}
+			checkDescriptions := func(entity map[string]interface{}) error {
+				items, ok := entity["Descriptions"].([]interface{})
+				if !ok || len(items) != 2 {
+					return fmt.Errorf("expected two inline related descriptions")
+				}
+				found := map[string]bool{}
+				for _, item := range items {
+					desc, ok := item.(map[string]interface{})
+					if !ok {
+						return fmt.Errorf("invalid related description")
+					}
+					language, _ := desc["LanguageKey"].(string)
+					if (language != "EN" && language != "DE") || found[language] || desc["Description"] != name+" ("+language+")" || desc["ProductID"] != id {
+						return fmt.Errorf("incorrect deep-inserted description: %v", desc)
+					}
+					found[language] = true
+				}
+				return nil
+			}
+			// The 201 representation itself must expand the inserted relations.
+			if err := checkDescriptions(created); err != nil {
+				return fmt.Errorf("create representation: %w", err)
+			}
+
 			// Read the parent back with its related descriptions expanded.
 			readResp, err := ctx.GET(fmt.Sprintf("/Products(%v)?$expand=Descriptions", id))
 			if err != nil {
@@ -96,32 +104,10 @@ func DeepInsert() *framework.TestSuite {
 			if err := ctx.GetJSON(readResp, &entity); err != nil {
 				return fmt.Errorf("failed to parse expanded entity: %w", err)
 			}
-			rawDescriptions, ok := entity["Descriptions"]
-			if !ok {
-				return framework.NewError("expanded entity is missing the Descriptions navigation property")
+			if entity["ID"] != id || entity["Name"] != name {
+				return fmt.Errorf("read back different parent")
 			}
-			descriptions, ok := rawDescriptions.([]interface{})
-			if !ok {
-				return framework.NewError("Descriptions is not a collection")
-			}
-
-			languages := map[string]bool{}
-			for _, raw := range descriptions {
-				desc, ok := raw.(map[string]interface{})
-				if !ok {
-					continue
-				}
-				if lang, ok := desc["LanguageKey"].(string); ok {
-					languages[lang] = true
-				}
-			}
-			for _, want := range []string{"EN", "DE"} {
-				if !languages[want] {
-					return framework.NewError(fmt.Sprintf("deep-inserted description %q was not created (got languages %v)", want, languages))
-				}
-			}
-
-			return nil
+			return checkDescriptions(entity)
 		},
 	)
 
@@ -164,33 +150,6 @@ func DeepInsert() *framework.TestSuite {
 			}
 			if len(items) != 0 {
 				return framework.NewError("deep insert was not atomic: parent entity was created despite an invalid nested entity")
-			}
-
-			return nil
-		},
-	)
-
-	// Test 4: Deep insert returns a Location header for the created parent.
-	suite.AddTest(
-		"test_deep_insert_location_header",
-		"Deep insert returns Location header",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildDeepInsertPayload(ctx, "Deep Insert Location Product", 80.00)
-			if err != nil {
-				return err
-			}
-
-			resp, err := ctx.POST("/Products", payload, framework.Header{Key: "Content-Type", Value: "application/json"})
-			if err != nil {
-				return err
-			}
-
-			if err := ctx.AssertStatusCode(resp, 201); err != nil {
-				return err
-			}
-
-			if resp.Headers.Get("Location") == "" {
-				return framework.NewError("Location header not found")
 			}
 
 			return nil

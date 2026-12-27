@@ -87,15 +87,45 @@ func NullValueHandling() *framework.TestSuite {
 		"test_patch_to_null",
 		"Update property to null using PATCH",
 		func(ctx *framework.TestContext) error {
-			if createdID == "" {
-				return framework.NewError("No test entity available")
+			create, err := ctx.POST("/Products", map[string]interface{}{
+				"Name":        "Explicit Null PATCH",
+				"Price":       55.0,
+				"Status":      1,
+				"Description": "Non-null before PATCH",
+			})
+			if err != nil {
+				return err
+			}
+			if err = ctx.AssertStatusCode(create, 201); err != nil {
+				return err
+			}
+			var initial map[string]interface{}
+			if err = ctx.GetJSON(create, &initial); err != nil {
+				return err
+			}
+			id, err := parseEntityID(initial["ID"])
+			if err != nil {
+				return err
+			}
+			path := fmt.Sprintf("/Products(%s)", id)
+			before, err := ctx.GET(path + "/Description")
+			if err != nil {
+				return err
+			}
+			if err = ctx.AssertStatusCode(before, 200); err != nil {
+				return err
+			}
+			var property map[string]interface{}
+			if err = ctx.GetJSON(before, &property); err != nil {
+				return err
+			}
+			if property["value"] != "Non-null before PATCH" {
+				return fmt.Errorf("initial property was not non-null")
 			}
 
-			payload := map[string]interface{}{
-				"Description": nil,
-			}
+			payload := map[string]interface{}{"Description": nil}
 
-			resp, err := ctx.PATCH(fmt.Sprintf("/Products(%s)", createdID), payload, framework.Header{Key: "Content-Type", Value: "application/json"})
+			resp, err := ctx.PATCH(path, payload, framework.Header{Key: "Content-Type", Value: "application/json"})
 			if err != nil {
 				return err
 			}
@@ -109,7 +139,7 @@ func NullValueHandling() *framework.TestSuite {
 
 			// Verify the property actually became null, not just that the
 			// PATCH request itself returned a success status.
-			verifyResp, err := ctx.GET(fmt.Sprintf("/Products(%s)", createdID))
+			verifyResp, err := ctx.GET(path)
 			if err != nil {
 				return err
 			}
@@ -124,7 +154,11 @@ func NullValueHandling() *framework.TestSuite {
 				return fmt.Errorf("expected Description to be null after PATCH, got %v", desc)
 			}
 
-			return nil
+			direct, err := ctx.GET(path + "/Description")
+			if err != nil {
+				return err
+			}
+			return ctx.AssertStatusCode(direct, 204)
 		},
 	)
 
