@@ -17,6 +17,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.0 tests
 	if selectedVersion == "all" || selectedVersion == "4.0" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "csdl_wire_contract_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.CSDLWireContractTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part3-csdl/odata-v4.0-errata03-os-part3-csdl-complete.html#_Element_edm:ReferentialConstraint")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Metadata"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.7_multipart_contract_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
 			return framework.MultipartBatchContractTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752313")
 		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Batch"})
@@ -852,6 +855,12 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.01 tests
 	if selectedVersion == "all" || selectedVersion == "4.01" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "csdl_reference_integrity_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.MetadataReferenceIntegrity(), "4.01", "https://docs.oasis-open.org/odata/odata-csdl-xml/v4.01/os/odata-csdl-xml-v4.01-os.html#sec_EntityContainer", nil, "test_entity_set_entity_types_resolve", "test_singleton_types_resolve", "test_container_resource_names_are_unique", "test_structural_properties_are_unambiguous", "test_navigation_properties_are_unambiguous", "test_enum_members_are_unique")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Metadata"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "csdl_wire_contract_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.CSDLWireContractTests("4.01", "https://docs.oasis-open.org/odata/odata-csdl-xml/v4.01/os/odata-csdl-xml-v4.01-os.html#sec_ReferentialConstraint")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Metadata"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_date_functions_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return selectEditionCases(v4_0.FilterDateFunctions(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_DateandTimeFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_year_function", "test_month_function", "test_day_function", "test_hour_function", "test_minute_function", "test_second_function", "test_fractionalseconds_function", "test_date_function", "test_time_function", "test_totaloffsetminutes_function", "test_now_function", "test_mindatetime_function", "test_maxdatetime_function", "test_totalseconds_function", "test_combined_date_functions")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
@@ -1105,6 +1114,12 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 	}
 
 	if selectedVersion == "all" || selectedVersion == "4.02" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "csdl_reference_integrity_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.MetadataReferenceIntegrity(), "4.02", "https://docs.oasis-open.org/odata/odata-csdl-xml/v4.02/cs01/odata-csdl-xml-v4.02-cs01.html#EntityContainer", nil, "test_entity_set_entity_types_resolve", "test_singleton_types_resolve", "test_container_resource_names_are_unique", "test_structural_properties_are_unambiguous", "test_navigation_properties_are_unambiguous", "test_enum_members_are_unique")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Metadata"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "csdl_wire_contract_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.CSDLWireContractTests("4.02", "https://docs.oasis-open.org/odata/odata-csdl-xml/v4.02/cs01/odata-csdl-xml-v4.02-cs01.html#ReferentialConstraint")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Metadata"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_date_functions_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return selectEditionCases(v4_0.FilterDateFunctions(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part2-url-conventions/odata-v4.02-cs01-part2-url-conventions.html#DateandTimeFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_year_function", "test_month_function", "test_day_function", "test_hour_function", "test_minute_function", "test_second_function", "test_fractionalseconds_function", "test_date_function", "test_time_function", "test_totaloffsetminutes_function", "test_now_function", "test_mindatetime_function", "test_maxdatetime_function", "test_totalseconds_function", "test_combined_date_functions")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
