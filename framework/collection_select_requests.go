@@ -299,6 +299,180 @@ func CollectionSelectRequestTests(version, spec string) *TestSuite {
 		}
 		return ctx.AssertStatusCode(resp, 400)
 	})
+	for _, tc := range []struct {
+		id, option string
+		want       []string
+		count      int
+	}{
+		{"filter_eq", "$filter=$it eq 'two'", []string{"two"}, 1},
+		{"filter_reverse", "$filter='one' eq $it", []string{"one"}, 1},
+		{"filter_ne", "$filter=$it ne 'two'", []string{"one"}, 1},
+		{"filter_ordered_comparison", "$filter=$it gt 'one'", []string{"two"}, 1},
+		{"filter_ge", "$filter=$it ge 'two'", []string{"two"}, 1},
+		{"filter_lt", "$filter=$it lt 'two'", []string{"one"}, 1},
+		{"filter_le", "$filter=$it le 'one'", []string{"one"}, 1},
+		{"filter_null_order", "$filter=$it gt null", []string{}, 0},
+		{"filter_null", "$filter=$it eq null", []string{}, 0},
+		{"filter_not_null", "$filter=$it ne null", []string{"one", "two"}, 2},
+		{"filter_null_function", "$filter=not contains($it,null)", []string{}, 0},
+		{"filter_logic", "$filter=not ($it eq 'one' or $it eq null) and $it ne 'three'", []string{"two"}, 1},
+		{"filter_in", "$filter=$it in ('one','absent',null)", []string{"one"}, 1},
+		{"filter_case_insensitive", "FiLtEr=$IT EQ 'two';CoUnT=true", []string{"two"}, 1},
+		{"filter_functions", "$filter=startswith($it,'t') and endswith($it,'o')", []string{"two"}, 1},
+		{"filter_constant_false", "$filter=false or null", []string{}, 0},
+		{"filter_constant_true", "$filter=true or null", []string{"one", "two"}, 2},
+		{"search_single", "$search=two", []string{"two"}, 1},
+		{"search_case_insensitive", "SeArCh=TWO", []string{"two"}, 1},
+		{"search_boolean", "$search=(one OR two) AND NOT one", []string{"two"}, 1},
+		{"search_no_match", "$search=missing", []string{}, 0},
+	} {
+		suite.AddTest(tc.id, "Property-local filter/search returns the matching string members", func(ctx *TestContext) error {
+			option := tc.option
+			if tc.id != "filter_case_insensitive" {
+				option += ";$count=true"
+			}
+			obj, err := read(ctx, "/Company", url.Values{"$select": {"Name,Labels(" + option + ")"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if obj["Name"] != "TechStore Inc." {
+				return fmt.Errorf("parent entity changed")
+			}
+			if err = labels(obj, tc.want); err != nil {
+				return err
+			}
+			return nestedCount(obj, float64(tc.count))
+		})
+	}
+	suite.AddTest("filter_alias", "A parameter alias supplies a string literal within a nested filter", func(ctx *TestContext) error {
+		obj, err := read(ctx, "/Company", url.Values{"$select": {"Labels($filter=$it eq @p;$count=true)"}, "@p": {"'two'"}}, "application/json")
+		if err != nil {
+			return err
+		}
+		if err = labels(obj, []string{"two"}); err != nil {
+			return err
+		}
+		return nestedCount(obj, float64(1))
+	})
+	suite.AddTest("filter_count_per_parent", "Filter precedes local count and pagination without removing parent entities", func(ctx *TestContext) error {
+		resp, err := get(ctx, "/Categories", url.Values{"$select": {"Name,Labels($filter=$it eq 'alpha';$top=1;$count=true)"}, "$orderby": {"Name"}, "$count": {"true"}}, "application/json")
+		if err != nil {
+			return err
+		}
+		if err = ctx.AssertStatusCode(resp, 200); err != nil {
+			return err
+		}
+		var body map[string]interface{}
+		if err = ctx.GetJSON(resp, &body); err != nil {
+			return err
+		}
+		rootCount, ok := body["@odata.count"]
+		if !ok {
+			rootCount = body["@count"]
+		}
+		if rootCount != float64(3) {
+			return fmt.Errorf("parent count=%v, want 3", rootCount)
+		}
+		rows, err := ctx.ParseEntityCollection(resp)
+		if err != nil {
+			return err
+		}
+		if len(rows) != 3 {
+			return fmt.Errorf("parent membership changed")
+		}
+		want := []struct {
+			name   string
+			values []string
+			count  float64
+		}{{"Electronics", []string{"alpha"}, 2}, {"Furniture", []string{}, 0}, {"Kitchen", []string{}, 0}}
+		for i, row := range rows {
+			if row["Name"] != want[i].name {
+				return fmt.Errorf("parent ordering changed")
+			}
+			if err = labels(row, want[i].values); err != nil {
+				return err
+			}
+			if err = nestedCount(row, want[i].count); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	officePath := func(ctx *TestContext) (string, error) {
+		resp, err := get(ctx, "/Products", url.Values{"$filter": {"Name eq 'Office Chair'"}, "$select": {"ID,Name"}}, "application/json")
+		if err != nil {
+			return "", err
+		}
+		if err = ctx.AssertStatusCode(resp, 200); err != nil {
+			return "", err
+		}
+		rows, err := ctx.ParseEntityCollection(resp)
+		if err != nil {
+			return "", err
+		}
+		if len(rows) != 1 || rows[0]["ID"] == nil {
+			return "", fmt.Errorf("missing Office Chair")
+		}
+		return fmt.Sprintf("/Products(%v)", rows[0]["ID"]), nil
+	}
+	for _, tc := range []struct {
+		id, option string
+		want       []string
+		count      int
+	}{
+		{"filter_escaped_quote", "$filter=$it eq 'O''Reilly'", []string{"O'Reilly"}, 1},
+		{"filter_literal_delimiters", "$filter=$it eq 'phase (one; ready'", []string{"phase (one; ready"}, 1},
+		{"filter_unicode_length", "$filter=length($it) eq 8 and contains($it,'世界')", []string{"Grüße 世界"}, 1},
+		{"filter_unicode_index", "$filter=indexof($it,'世界') eq 6", []string{"Grüße 世界"}, 1},
+		{"filter_nested_function", "$filter=ToLoWeR(TrIm($it)) eq 'alpha'", []string{"  Alpha  ", "ALPHA"}, 2},
+		{"filter_upper", "$filter=toupper($it) eq 'ALPHA'", []string{"ALPHA"}, 1},
+		{"filter_contains_case", "$filter=contains($it,'ALPHA')", []string{"ALPHA"}, 1},
+		{"filter_concat", "$filter=concat($it,'!') eq 'ALPHA!'", []string{"ALPHA"}, 1},
+		{"search_quoted_delimiters", `$search="phase (one; ready"`, []string{"phase (one; ready"}, 1},
+		{"search_incomplete_literal", "$search='O''Reilly'", []string{"O'Reilly"}, 1},
+		{"search_unquoted_apostrophe", "$search=O'Reilly", []string{"O'Reilly"}, 1},
+		{"search_quoted_apostrophe", `$search="O'Reilly"`, []string{"O'Reilly"}, 1},
+		{"search_implicit_and", "$search=alpha beta", []string{"alpha beta"}, 1},
+		{"search_precedence", "$search=alpha AND beta OR quoted", []string{"alpha beta", "quoted text"}, 2},
+		{"combined_filter_search_page", "$filter=startswith(tolower(trim($it)),'alpha');$search=alpha NOT gamma;$orderby=$it asc;$skip=1;$top=1", []string{"ALPHA"}, 3},
+	} {
+		suite.AddTest(tc.id, "String collection filtering/search with fixture-specific values and syntax", func(ctx *TestContext) error {
+			path, err := officePath(ctx)
+			if err != nil {
+				return err
+			}
+			obj, err := read(ctx, path, url.Values{"$select": {"Labels(" + tc.option + ";$count=true)"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if err = labels(obj, tc.want); err != nil {
+				return err
+			}
+			return nestedCount(obj, float64(tc.count))
+		})
+	}
+	for _, tc := range []struct{ id, option string }{
+		{"filter_parent_identifier", "$filter=Name eq 'Electronics'"},
+		{"filter_wrong_type", "$filter=$it eq 2"},
+		{"filter_non_boolean", "$filter=$it"},
+		{"filter_invalid_function_arity", "$filter=contains($it)"},
+		{"filter_invalid_function", "$filter=unknownFunction($it)"},
+		{"filter_invalid_in", "$filter=$it in ('one',2)"},
+		{"filter_empty_in", "$filter=$it in ()"},
+		{"filter_nonliteral_in", "$filter=$it in ($it)"},
+		{"filter_duplicate", "$filter=$it eq 'one';FILTER=$it eq 'two'"},
+		{"search_empty_group", "$search=()"},
+		{"search_empty_phrase", `$search=""`},
+		{"search_duplicate", "$search=one;SEARCH=two"},
+	} {
+		suite.AddTest(tc.id, "Reject malformed property-local filter/search: "+tc.option, func(ctx *TestContext) error {
+			resp, err := get(ctx, "/Company", url.Values{"$select": {"Labels(" + tc.option + ")"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			return ctx.AssertStatusCode(resp, 400)
+		})
+	}
 	suite.AddTest("count_metadata_none_ieee754", "Requested property count is present without metadata and is IEEE754-compatible", func(ctx *TestContext) error {
 		obj, err := read(ctx, "/Company", url.Values{"$select": {"Labels($top=1;$count=true)"}}, "application/json;odata.metadata=none;IEEE754Compatible=true")
 		if err != nil {
