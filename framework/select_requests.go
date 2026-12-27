@@ -13,7 +13,7 @@ import (
 func SelectRequestTests(version, spec string) *TestSuite {
 	suite := NewTestSuite("Selected properties ("+version+")", "Verify actual selected values, navigation links and named-stream controls.", spec)
 	headers := func(metadata string) []Header {
-		return []Header{{Key: "OData-MaxVersion", Value: version}, {Key: "Accept", Value: "application/json;odata.metadata=" + metadata}}
+		return []Header{{Key: "OData-Version", Value: version}, {Key: "OData-MaxVersion", Value: version}, {Key: "Accept", Value: "application/json;odata.metadata=" + metadata}}
 	}
 	read := func(ctx *TestContext, path string, params url.Values, level string, collection bool) (map[string]interface{}, error) {
 		if len(params) > 0 {
@@ -380,5 +380,67 @@ func SelectRequestTests(version, spec string) *TestSuite {
 		}
 		return nil
 	})
+	// Select options on complex and primitive/complex collection properties
+	// are standardized beginning with 4.01, not 4.0.
+	if version != "4.0" {
+		for _, tc := range []struct{ id, expr string }{
+			{"nested_complex_selection", "Dimensions($select=Length)"},
+			{"nested_complex_case_insensitive", "Dimensions(SeLeCt=Length)"},
+			{"nested_complex_union", "Dimensions($select=Length),Dimensions/Width"},
+		} {
+			suite.AddTest(tc.id, "Nested complex selection returns the requested logical value", func(ctx *TestContext) error {
+				p, err := fixture(ctx)
+				if err != nil {
+					return err
+				}
+				for _, single := range []bool{false, true} {
+					obj, err := projection(ctx, p, tc.expr, "", "minimal", single)
+					if err != nil {
+						return err
+					}
+					d, ok := obj["Dimensions"].(map[string]interface{})
+					if !ok || d["Length"] != float64(35.5) {
+						return fmt.Errorf("incorrect nested complex selection: %v", d)
+					}
+					if tc.id == "nested_complex_union" {
+						base, ok := p["Dimensions"].(map[string]interface{})
+						w, present := d["Width"]
+						if !ok || !present || w != base["Width"] {
+							return fmt.Errorf("nested union lost requested Width")
+						}
+					}
+				}
+				return nil
+			})
+		}
+		for _, tc := range []struct{ id, expr, expand string }{
+			{"nested_duplicate_option", "Dimensions($select=Length;$select=Width)", ""},
+			{"nested_duplicate_option_case", "Dimensions($select=Length;SeLeCt=Width)", ""},
+			{"nested_duplicate_property", "Dimensions($select=Length),Dimensions($select=Width)", ""},
+			{"nested_empty_select", "Dimensions($select=)", ""},
+			{"nested_wildcard_invalid_member", "Dimensions($select=*,MissingFixtureMember)", ""},
+			{"nested_scalar_options", "Name($select=Length)", ""},
+			{"nested_select_expand_option", "Dimensions($expand=Length)", ""},
+			{"nested_navigation_options", "Category($select=Name)", ""},
+			{"nested_collection_navigation_options", "Descriptions($filter=LanguageKey eq 'EN';$select=LanguageKey;$top=1)", ""},
+			{"nested_navigation_conflict", "Category($select=Name)", "Category($select=ID)"},
+		} {
+			suite.AddTest(tc.id, "Reject malformed or conflicting select options: "+tc.expr, func(ctx *TestContext) error {
+				p, err := fixture(ctx)
+				if err != nil {
+					return err
+				}
+				params := url.Values{"$select": {tc.expr}}
+				if tc.expand != "" {
+					params.Set("$expand", tc.expand)
+				}
+				r, err := ctx.GET(entityPath(p)+"?"+params.Encode(), headers("minimal")...)
+				if err != nil {
+					return err
+				}
+				return ctx.AssertStatusCode(r, 400)
+			})
+		}
+	}
 	return suite
 }

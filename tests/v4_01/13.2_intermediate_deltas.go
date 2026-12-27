@@ -107,47 +107,6 @@ func IntermediateDeltas() *framework.TestSuite {
 	)
 
 	suite.AddTest(
-		"test_nested_select_query_options_optional",
-		"A collection-valued navigation property in $select can carry nested query options when supported",
-		func(ctx *framework.TestContext) error {
-			selectOption := url.QueryEscape("ID,Descriptions($filter=LanguageKey eq 'EN';$select=LanguageKey;$top=1)")
-			filter := url.QueryEscape("Name eq 'Laptop'")
-			resp, err := ctx.GET("/Products?$filter="+filter+"&$select="+selectOption,
-				framework.Header{Key: "Accept", Value: "application/json"},
-				framework.Header{Key: "OData-MaxVersion", Value: "4.01"},
-			)
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode == http.StatusBadRequest || resp.StatusCode == http.StatusNotImplemented {
-				return ctx.Skip("service does not support optional nested query options in $select")
-			}
-			if err := ctx.AssertStatusCode(resp, http.StatusOK); err != nil {
-				return err
-			}
-			items, err := ctx.ParseEntityCollection(resp)
-			if err != nil {
-				return err
-			}
-			if len(items) != 1 {
-				return fmt.Errorf("nested $select query options returned %d Laptop entities, want 1", len(items))
-			}
-			descriptions, ok := items[0]["Descriptions"].([]interface{})
-			if !ok || len(descriptions) != 1 {
-				return fmt.Errorf("nested $select query options returned %d descriptions, want 1", len(descriptions))
-			}
-			description, ok := descriptions[0].(map[string]interface{})
-			if !ok {
-				return fmt.Errorf("nested description is not an object")
-			}
-			if language, ok := description["LanguageKey"].(string); !ok || language != "EN" {
-				return fmt.Errorf("nested description LanguageKey=%v, want EN", description["LanguageKey"])
-			}
-			return nil
-		},
-	)
-
-	suite.AddTest(
 		"test_structural_comparison_optional",
 		"Equal and non-equal structural comparisons work when supported",
 		func(ctx *framework.TestContext) error {
