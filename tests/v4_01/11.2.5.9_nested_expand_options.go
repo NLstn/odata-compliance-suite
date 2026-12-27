@@ -24,6 +24,7 @@ func NestedExpandOptions() *framework.TestSuite {
 	framework.AddExpandedCountTests(suite, "4.01")
 	framework.AddExpandPathTests(suite, "4.01")
 	framework.AddExpandCountOnlyTests(suite, "4.01")
+	framework.AddExpandSearchTests(suite, "4.01")
 
 	suite.AddTest(
 		"test_expand_with_filter_select_and_orderby",
