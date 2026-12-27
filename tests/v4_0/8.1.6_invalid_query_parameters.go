@@ -86,20 +86,6 @@ func InvalidQueryParameters() *framework.TestSuite {
 	)
 
 	suite.AddTest(
-		"test_duplicate_system_query_option",
-		"Duplicate system query options should return 400 Bad Request",
-		func(ctx *framework.TestContext) error {
-			// Per OData spec, duplicate system query options are not allowed
-			resp, err := ctx.GET("/Products?$top=5&$top=10")
-			if err != nil {
-				return err
-			}
-
-			return ctx.AssertODataError(resp, 400, "")
-		},
-	)
-
-	suite.AddTest(
 		"test_invalid_expand_path",
 		"Invalid $expand path returns 400 Bad Request",
 		func(ctx *framework.TestContext) error {

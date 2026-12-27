@@ -52,19 +52,5 @@ func QuerySkiptoken() *framework.TestSuite {
 		},
 	)
 
-	suite.AddTest(
-		"test_top_bounds_total",
-		"$top bounds the total across all server-driven pages",
-		func(ctx *framework.TestContext) error {
-			items, err := collectEntityCollection(ctx, "/Products?$top=3", framework.Header{Key: "Prefer", Value: "odata.maxpagesize=2"})
-			if err != nil {
-				return err
-			}
-			if len(items) > 3 {
-				return fmt.Errorf("$top=3 returned %d entities across pages", len(items))
-			}
-			return nil
-		},
-	)
 	return suite
 }

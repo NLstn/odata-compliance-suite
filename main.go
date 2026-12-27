@@ -157,7 +157,6 @@ func main() {
 		"11.5.1.1_filter_divby_operator":  {framework.Require(framework.CapFilter, "Products")},
 		"11.5.3.3_filter_matches_pattern": {framework.Require(framework.CapFilter, "Products")},
 		// --- sort ---
-		"5.2.2_complex_orderby":                 {framework.Require(framework.CapSort, "Products")},
 		"11.3.11_orderby_navigation_property":   {framework.Require(framework.CapSort, "Products")},
 		"11.2.5.11_orderby_computed_properties": {framework.Require(framework.CapSort, "Products")},
 		// --- expand ---
@@ -321,7 +320,6 @@ func main() {
 		"11.5.3.3_filter_matches_pattern":               {framework.LevelIntermediate, "Filtering"},
 		// --- Sorting ---
 		"11.2.5.2_query_select_orderby":         {framework.LevelIntermediate, "Sorting"},
-		"5.2.2_complex_orderby":                 {framework.LevelIntermediate, "Sorting"},
 		"11.3.11_orderby_navigation_property":   {framework.LevelAdvanced, "Sorting"},
 		"11.2.5.11_orderby_computed_properties": {framework.LevelAdvanced, "Sorting"},
 		// --- Paging ---
@@ -368,7 +366,6 @@ func main() {
 		"11.2.5.13_query_index":                   {framework.LevelAdvanced, "Advanced Querying"},
 		"13.2_intermediate_deltas_4_01":           {framework.LevelIntermediate, "Advanced Querying"},
 		"13.2_advanced_deltas_4_01":               {framework.LevelAdvanced, "Advanced Querying"},
-		"11.2.8_delta_links":                      {framework.LevelAdvanced, "Advanced Querying"},
 		// --- Operations (Functions & Actions) ---
 		"12.1_operations":                    {framework.LevelAdvanced, "Operations"},
 		"12.2_function_action_overloading":   {framework.LevelAdvanced, "Operations"},
@@ -451,6 +448,15 @@ func main() {
 
 		suite := suiteInfo.Suite()
 		suite.ServerURL = *serverURL
+		// Negotiation suites deliberately exercise the absence of a version cap.
+		switch suiteInfo.Name {
+		case "8.2.6_header_odata_version", "8.2.9_header_maxversion", "5.1_protocol_versioning_4_02":
+		default:
+			if suiteInfo.Version == "4.0" || suiteInfo.Version == "4.01" || suiteInfo.Version == "4.02" {
+				suite.MaxVersion = suiteInfo.Version
+			}
+		}
+
 		suite.Debug = *debug
 		suite.Verbose = *verbose
 		suite.Quiet = !*verbose

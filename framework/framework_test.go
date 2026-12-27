@@ -223,3 +223,39 @@ func TestAssertEntityOnlyAllowedFieldsIgnoresODataAnnotationsButCatchesLeaks(t *
 		t.Fatal("expected an error for the unselected structural property leak, got nil")
 	}
 }
+
+func TestRequestDefaultsToSuiteMaximumVersion(t *testing.T) {
+	for _, version := range []string{"", "4.0", "4.01", "4.02"} {
+		t.Run(version, func(t *testing.T) {
+			var got []string
+			client := &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				if req.URL.Path != "/Reseed" {
+					got = append(got, req.Header.Get("OData-MaxVersion"))
+				}
+				return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(strings.NewReader("{}")), Request: req}, nil
+			})}
+			suite := framework.NewTestSuite("version", "version", "https://example.test/spec")
+			suite.ServerURL = "http://example.test"
+			suite.MaxVersion = version
+			suite.Client = client
+			suite.Out = io.Discard
+			suite.Quiet = true
+			suite.AddTest("requests", "requests", func(ctx *framework.TestContext) error {
+				if _, err := ctx.GET("/Products"); err != nil {
+					return err
+				}
+				if _, err := ctx.POST("/Products", map[string]interface{}{}, framework.Header{Key: "OData-MaxVersion", Value: "4.0"}); err != nil {
+					return err
+				}
+				_, err := ctx.GETNextLink("http://example.test/Products?$skiptoken=opaque")
+				return err
+			})
+			if err := suite.Run(); err != nil {
+				t.Fatal(err)
+			}
+			if len(got) != 3 || got[0] != version || got[1] != "4.0" || got[2] != version {
+				t.Fatalf("maximum versions = %v, want [%s 4.0 %s]", got, version, version)
+			}
+		})
+	}
+}

@@ -84,7 +84,7 @@ Coverage bands are **cumulative** in the report.
 | `11.5.1.1_filter_divby_operator` (v4.01) | Filtering |
 | `11.5.3.3_filter_matches_pattern` (v4.01) | Filtering |
 | `13.2_intermediate_deltas_4_01` (v4.01) | 4.01 Intermediate URL/Query Deltas |
-| `11.2.5.2_query_select_orderby`, `5.2.2_complex_orderby` | Sorting |
+| `11.2.5.2_query_select_orderby` | Sorting |
 | `11.2.5.3_query_top_skip` | Paging |
 | `11.2.5.7_query_skiptoken` | Paging |
 | `11.2.5.12_pagination_edge_cases` | Paging |
@@ -128,7 +128,7 @@ Coverage bands are **cumulative** in the report.
 | `11.2.5.4_query_apply` – `11.2.5.4.3_apply_rollup` | Advanced Querying |
 | `11.2.5.8_query_compute` (v4.01) | Advanced Querying |
 | `11.2.5.13_query_index` (v4.01) | Advanced Querying |
-| `11.2.8_delta_links` | Advanced Querying |
+| `11.2.5.1_delta_contract_4_0`, `11.2.6.1_delta_contract_4_01`, `11.2.6.1_delta_contract_4_02` | Advanced Querying |
 | `12.1_operations`, `12.2_function_action_overloading` (v4.01) | Operations |
 | `11.4.13_action_function_parameters` | Operations |
 | `11.5.1_conditional_requests` | Concurrency |
