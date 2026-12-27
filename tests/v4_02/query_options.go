@@ -110,6 +110,7 @@ func Expand() *framework.TestSuite {
 		return framework.CheckExpandedTopWithSelect(ctx, "4.02")
 	})
 	framework.AddExpandedClientLimitTests(suite, "4.02")
+	framework.AddExpandedCountTests(suite, "4.02")
 
 	suite.AddTest("test_empty_expand", "An empty $expand is valid and contains no expanded navigation properties", func(ctx *framework.TestContext) error {
 		path := "/Products?$filter=Name%20eq%20'Laptop'"
