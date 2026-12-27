@@ -21,6 +21,7 @@ func NestedExpandOptions() *framework.TestSuite {
 		return framework.CheckExpandedTopWithSelect(ctx, "4.01")
 	})
 	framework.AddExpandedClientLimitTests(suite, "4.01")
+	framework.AddExpandedCountTests(suite, "4.01")
 
 	suite.AddTest(
 		"test_expand_with_filter_select_and_orderby",
