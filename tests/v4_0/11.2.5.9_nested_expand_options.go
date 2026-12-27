@@ -21,6 +21,7 @@ func NestedExpandOptions() *framework.TestSuite {
 	})
 	framework.AddExpandedClientLimitTests(suite, "4.0")
 	framework.AddExpandedCountTests(suite, "4.0")
+	framework.AddExpandPathTests(suite, "4.0")
 
 	// Test 1: Basic nested expand — verify Descriptions array is present and non-nil.
 	suite.AddTest(
