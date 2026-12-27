@@ -73,6 +73,18 @@ func MutationPreconditionTests(version, spec string) *TestSuite {
 			if before["Description"] != original {
 				return fmt.Errorf("incorrect initial description")
 			}
+			// Composite-key DELETE must leave a sibling sharing one key intact.
+			siblingPath := fmt.Sprintf("/ProductDescriptions(ProductID=%s,LanguageKey='ZB')", parent.ID)
+			if tc.success && tc.method == "DELETE" {
+				sibling, err := ctx.POST("/ProductDescriptions", map[string]interface{}{"ProductID": parent.ID, "LanguageKey": "ZB", "Description": "Sibling"}, max)
+				if err != nil {
+					return err
+				}
+				if err := ctx.AssertStatusCode(sibling, 201); err != nil {
+					return err
+				}
+				defer func() { _, _ = ctx.DELETE(siblingPath, max, Header{Key: "If-Match", Value: "*"}) }()
+			}
 			header := Header{Key: tc.header, Value: tc.value}
 			const changed = "After conditional write"
 			switch tc.method {
@@ -90,7 +102,7 @@ func MutationPreconditionTests(version, spec string) *TestSuite {
 			}
 			if tc.success {
 				if resp.StatusCode != 204 && (tc.method == "DELETE" || resp.StatusCode != 200) {
-					return fmt.Errorf("existing resource should satisfy precondition, status %d", resp.StatusCode)
+					return fmt.Errorf("existing resource should satisfy precondition, status %d: %s", resp.StatusCode, resp.Body)
 				}
 			} else if err = ctx.AssertStatusCode(resp, http.StatusPreconditionFailed); err != nil {
 				return err
@@ -100,7 +112,24 @@ func MutationPreconditionTests(version, spec string) *TestSuite {
 				return err
 			}
 			if tc.success && tc.method == "DELETE" {
-				return ctx.AssertStatusCode(read, 404)
+				if err := ctx.AssertStatusCode(read, 404); err != nil {
+					return err
+				}
+				sibling, err := ctx.GET(siblingPath, max)
+				if err != nil {
+					return err
+				}
+				if err := ctx.AssertStatusCode(sibling, 200); err != nil {
+					return err
+				}
+				var retained map[string]interface{}
+				if err := ctx.GetJSON(sibling, &retained); err != nil {
+					return err
+				}
+				if retained["Description"] != "Sibling" || retained["ProductID"] != parent.ID || retained["LanguageKey"] != "ZB" {
+					return fmt.Errorf("composite-key delete changed sibling")
+				}
+				return nil
 			}
 			if err = ctx.AssertStatusCode(read, 200); err != nil {
 				return err
