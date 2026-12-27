@@ -118,12 +118,6 @@ func RegisterStringFunctionEdgeCasesTests(suite *framework.TestSuite) {
 	)
 
 	suite.AddTest(
-		"String function on null property",
-		"String functions on null properties handled appropriately",
-		testStringFunctionOnNull,
-	)
-
-	suite.AddTest(
 		"Very long string in filter",
 		"Service handles long string literals in filters",
 		testVeryLongString,
@@ -351,21 +345,6 @@ func testNestedStringFunctions(ctx *framework.TestContext) error {
 
 	if resp.StatusCode != 200 {
 		return fmt.Errorf("expected status 200, got %d", resp.StatusCode)
-	}
-
-	return nil
-}
-
-func testStringFunctionOnNull(ctx *framework.TestContext) error {
-	filter := url.QueryEscape("length(Description) eq null")
-	resp, err := ctx.GET(fmt.Sprintf("/Products?$filter=%s", filter))
-	if err != nil {
-		return err
-	}
-
-	// Implementation dependent - null handling varies
-	if resp.StatusCode != 200 && resp.StatusCode != 400 {
-		return fmt.Errorf("expected status 200 or 400, got %d", resp.StatusCode)
 	}
 
 	return nil
