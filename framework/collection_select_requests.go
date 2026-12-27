@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"reflect"
+	"strings"
 )
 
 // CollectionSelectRequestTests exercises select options against ordinary
@@ -472,6 +473,268 @@ func CollectionSelectRequestTests(version, spec string) *TestSuite {
 			}
 			return ctx.AssertStatusCode(resp, 400)
 		})
+	}
+	if version == "4.02" {
+		for _, tc := range []struct {
+			id, expr string
+			count    int
+		}{
+			{"count_only_singleton", "Labels/$count", 2},
+			{"count_only_filtered", "Labels/$count($filter=$it eq 'two')", 1},
+			{"count_only_search", "Labels/$count($search=two)", 1},
+			{"count_only_filter_search", "Labels/$count($filter=$it eq 'one';$search=two)", 0},
+			{"count_only_case_insensitive", "Labels/$count(FiLtEr=$it ne 'two')", 1},
+			{"count_only_alias", "Labels/$count($filter=$it eq @p)", 1},
+			{"count_only_duplicate_plain", "Labels/$count,Labels/$count", 2},
+		} {
+			suite.AddTest(tc.id, "Count-only selection returns the requested property count", func(ctx *TestContext) error {
+				params := url.Values{"$select": {"Name," + tc.expr}}
+				if tc.id == "count_only_alias" {
+					params.Set("@p", "'two'")
+				}
+				obj, err := read(ctx, "/Company", params, "application/json")
+				if err != nil {
+					return err
+				}
+				if obj["Name"] != "TechStore Inc." {
+					return fmt.Errorf("wrong singleton")
+				}
+				if err = nestedCount(obj, float64(tc.count)); err != nil {
+					return err
+				}
+				if _, ok := obj["Labels"]; ok {
+					return fmt.Errorf("count-only selection included collection values")
+				}
+				ctxURL, ok := obj["@odata.context"].(string)
+				if !ok {
+					ctxURL, _ = obj["@context"].(string)
+				}
+				// Context select-list grammar accepts the property name, not a count path.
+				if !strings.Contains(ctxURL, "Labels") || strings.Contains(ctxURL, "/$count") {
+					return fmt.Errorf("unexpected context URL %q", ctxURL)
+				}
+				return nil
+			})
+		}
+		for _, selection := range []string{"Labels,Labels/$count($filter=$it eq 'two')", "Labels/$count($filter=$it eq 'two'),Labels", "*,Labels/$count($filter=$it eq 'two')"} {
+			id := "count_only_union_plain"
+			if strings.HasPrefix(selection, "Labels/$count") {
+				id = "count_only_union_reverse"
+			}
+			if strings.HasPrefix(selection, "*") {
+				id = "count_only_union_wildcard"
+			}
+			suite.AddTest(id, "Count-only path and full collection selection form a union", func(ctx *TestContext) error {
+				obj, err := read(ctx, "/Company", url.Values{"$select": {selection}}, "application/json")
+				if err != nil {
+					return err
+				}
+				if err = labels(obj, []string{"one", "two"}); err != nil {
+					return err
+				}
+				return nestedCount(obj, float64(1))
+			})
+		}
+		suite.AddTest("count_only_ieee754_none", "Count-only selection retains IEEE754 count with metadata=none", func(ctx *TestContext) error {
+			obj, err := read(ctx, "/Company", url.Values{"$select": {"Labels/$count($filter=$it eq 'two')"}}, "application/json;odata.metadata=none;IEEE754Compatible=true")
+			if err != nil {
+				return err
+			}
+			if _, ok := obj["Labels"]; ok {
+				return fmt.Errorf("unexpected Labels payload")
+			}
+			return nestedCount(obj, "1")
+		})
+		suite.AddTest("count_only_keyed_entity", "Count-only path uses the keyed entity's filtered values", func(ctx *TestContext) error {
+			path, err := categoryPath(ctx)
+			if err != nil {
+				return err
+			}
+			obj, err := read(ctx, path, url.Values{"$select": {"Name,Labels/$count($filter=$it eq 'alpha')"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if obj["Name"] != "Electronics" {
+				return fmt.Errorf("wrong category")
+			}
+			if _, ok := obj["Labels"]; ok {
+				return fmt.Errorf("unexpected Labels payload")
+			}
+			contextURL, ok := obj["@odata.context"].(string)
+			if !ok {
+				contextURL, _ = obj["@context"].(string)
+			}
+			if !strings.Contains(contextURL, "#Categories(") || !strings.Contains(contextURL, "Labels") || strings.Contains(contextURL, "/$count") || !strings.HasSuffix(contextURL, "/$entity") {
+				return fmt.Errorf("unexpected keyed context URL %q", contextURL)
+			}
+			return nestedCount(obj, float64(2))
+		})
+		suite.AddTest("count_only_key_union", "Count-only selection composes with the 4.02 $key shortcut", func(ctx *TestContext) error {
+			path, err := categoryPath(ctx)
+			if err != nil {
+				return err
+			}
+			obj, err := read(ctx, path, url.Values{"$select": {"$key,Labels/$count"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if obj["ID"] == nil || fmt.Sprintf("/Categories(%v)", obj["ID"]) != path {
+				return fmt.Errorf("wrong selected key")
+			}
+			if _, ok := obj["Labels"]; ok {
+				return fmt.Errorf("unexpected Labels payload")
+			}
+			return nestedCount(obj, float64(4))
+		})
+		suite.AddTest("count_only_collection_parents", "Count-only selection yields distinct counts while retaining all parents", func(ctx *TestContext) error {
+			resp, err := get(ctx, "/Categories", url.Values{"$select": {"Name,Labels/$count($filter=$it ne 'zeta')"}, "$orderby": {"Name"}, "$count": {"true"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if err = ctx.AssertStatusCode(resp, 200); err != nil {
+				return err
+			}
+			var body map[string]interface{}
+			if err = ctx.GetJSON(resp, &body); err != nil {
+				return err
+			}
+			contextURL, ok := body["@odata.context"].(string)
+			if !ok {
+				contextURL, _ = body["@context"].(string)
+			}
+			if !strings.Contains(contextURL, "#Categories(") || !strings.Contains(contextURL, "Labels") || strings.Contains(contextURL, "/$count") || strings.HasSuffix(contextURL, "/$entity") {
+				return fmt.Errorf("unexpected collection context URL %q", contextURL)
+			}
+			rootCount, ok := body["@odata.count"]
+			if !ok {
+				rootCount = body["@count"]
+			}
+			if rootCount != float64(3) {
+				return fmt.Errorf("parent count=%v", rootCount)
+			}
+			rows, err := ctx.ParseEntityCollection(resp)
+			if err != nil {
+				return err
+			}
+			if len(rows) != 3 {
+				return fmt.Errorf("parent membership changed")
+			}
+			want := []struct {
+				name  string
+				count float64
+			}{{"Electronics", 3}, {"Furniture", 0}, {"Kitchen", 1}}
+			for i, row := range rows {
+				if row["Name"] != want[i].name {
+					return fmt.Errorf("unexpected parent")
+				}
+				if _, ok := row["Labels"]; ok {
+					return fmt.Errorf("unexpected Labels payload")
+				}
+				if err = nestedCount(row, want[i].count); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+		suite.AddTest("count_only_navigation_single", "A related entity exposes a count-only selected structural collection", func(ctx *TestContext) error {
+			resp, err := get(ctx, "/Products", url.Values{"$filter": {"Name eq 'Laptop'"}, "$select": {"ID,Name"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if err = ctx.AssertStatusCode(resp, 200); err != nil {
+				return err
+			}
+			rows, err := ctx.ParseEntityCollection(resp)
+			if err != nil {
+				return err
+			}
+			if len(rows) != 1 || rows[0]["ID"] == nil {
+				return fmt.Errorf("missing Laptop")
+			}
+			obj, err := read(ctx, fmt.Sprintf("/Products(%v)/Category", rows[0]["ID"]), url.Values{"$select": {"Name,Labels/$count"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if obj["Name"] != "Electronics" {
+				return fmt.Errorf("wrong category")
+			}
+			if _, ok := obj["Labels"]; ok {
+				return fmt.Errorf("unexpected Labels payload")
+			}
+			return nestedCount(obj, float64(4))
+		})
+		suite.AddTest("count_only_navigation_collection", "A related entity collection supports count-only structural selection", func(ctx *TestContext) error {
+			path, err := categoryPath(ctx)
+			if err != nil {
+				return err
+			}
+			resp, err := get(ctx, path+"/Products", url.Values{"$filter": {"Name eq 'Laptop'"}, "$select": {"Name,Labels/$count($search=featured)"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if err = ctx.AssertStatusCode(resp, 200); err != nil {
+				return err
+			}
+			rows, err := ctx.ParseEntityCollection(resp)
+			if err != nil {
+				return err
+			}
+			if len(rows) != 1 || rows[0]["Name"] != "Laptop" {
+				return fmt.Errorf("missing related product")
+			}
+			if _, ok := rows[0]["Labels"]; ok {
+				return fmt.Errorf("unexpected Labels payload")
+			}
+			return nestedCount(rows[0], float64(1))
+		})
+		suite.AddTest("count_only_keyed_navigation", "A keyed related entity supports count-only selection without a nested option list", func(ctx *TestContext) error {
+			path, err := categoryPath(ctx)
+			if err != nil {
+				return err
+			}
+			resp, err := get(ctx, path+"/Products", url.Values{"$filter": {"Name eq 'Laptop'"}, "$select": {"ID,Name"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if err = ctx.AssertStatusCode(resp, 200); err != nil {
+				return err
+			}
+			rows, err := ctx.ParseEntityCollection(resp)
+			if err != nil {
+				return err
+			}
+			if len(rows) != 1 || rows[0]["ID"] == nil {
+				return fmt.Errorf("missing related Laptop")
+			}
+			obj, err := read(ctx, fmt.Sprintf("%s/Products(%v)", path, rows[0]["ID"]), url.Values{"$select": {"Name,Labels/$count"}}, "application/json")
+			if err != nil {
+				return err
+			}
+			if obj["Name"] != "Laptop" {
+				return fmt.Errorf("wrong related product")
+			}
+			if _, ok := obj["Labels"]; ok {
+				return fmt.Errorf("unexpected Labels payload")
+			}
+			return nestedCount(obj, float64(2))
+		})
+		for _, tc := range []struct{ id, expr string }{
+			{"count_only_invalid_scalar", "Name/$count"},
+			{"count_only_invalid_top", "Labels/$count($top=1)"},
+			{"count_only_invalid_skip", "Labels/$count($skip=1)"},
+			{"count_only_invalid_order", "Labels/$count($orderby=$it)"},
+			{"count_only_invalid_count", "Labels/$count($count=false)"},
+			{"count_only_invalid_empty", "Labels/$count()"},
+			{"count_only_duplicate_options", "Labels/$count($filter=$it eq 'two'),Labels/$count($search=one)"},
+		} {
+			suite.AddTest(tc.id, "Reject invalid count-only select path: "+tc.expr, func(ctx *TestContext) error {
+				resp, err := get(ctx, "/Company", url.Values{"$select": {tc.expr}}, "application/json")
+				if err != nil {
+					return err
+				}
+				return ctx.AssertStatusCode(resp, 400)
+			})
+		}
 	}
 	suite.AddTest("count_metadata_none_ieee754", "Requested property count is present without metadata and is IEEE754-compatible", func(ctx *TestContext) error {
 		obj, err := read(ctx, "/Company", url.Values{"$select": {"Labels($top=1;$count=true)"}}, "application/json;odata.metadata=none;IEEE754Compatible=true")
