@@ -107,7 +107,6 @@ Coverage bands are **cumulative** in the report.
 |-------|---------|
 | `8.2.8.6_preference_omit_values` (v4.01) | HTTP Protocol |
 | `8.2.8.10_preference_wait` (v4.01) | HTTP Protocol |
-| `8.3.1_header_async_result` (v4.01) | HTTP Protocol |
 | `11.2.12_query_schemaversion` (v4.01) | Metadata |
 | `11.3.7_filter_geo_functions` | Filtering |
 | `11.3.8_filter_expanded_properties` | Filtering |
@@ -133,7 +132,6 @@ Coverage bands are **cumulative** in the report.
 | `11.4.13_action_function_parameters` | Operations |
 | `11.5.1_conditional_requests` | Concurrency |
 | `11.4.10_asynchronous_requests` | Async |
-| `13.1_asynchronous_processing` | Async |
 | `11.6_annotations` | Annotations |
 | `14.1_vocabulary_annotations` | Annotations |
 | `vocab_core_computed`, `vocab_core_immutable` | Vocabularies |
@@ -164,3 +162,5 @@ The per-feature matrix is printed in `--verbose` mode and shows passed/failed/sk
 | Minimal | `5.1_protocol_versioning_4_02`, `10.2_context_url_4_02` |
 | Intermediate | `5.1.4_select_keys_4_02`, `4.17_query_request_body_4_02`, `15_delta_payload_4_02` |
 | Advanced | `8.2.6_header_isolation_4_02`, `5.1.3_expand_4_02`, `5.1.1.7.1_filter_matches_pattern_4_02`, `19_json_batch_4_02` |
+
+Async completion contracts (4.0, 4.01, 4.02): `11.6_async_contract_*` (Advanced, Async).

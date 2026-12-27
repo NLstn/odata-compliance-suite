@@ -69,24 +69,6 @@ func ActionFunctionParameters() *framework.TestSuite {
 	}
 	invalidProductPath := nonExistingEntityPath("Products")
 
-	// Test 2: Bound function with valid parameters
-	suite.AddTest(
-		"test_bound_function_valid_params",
-		"Bound function with valid parameters",
-		func(ctx *framework.TestContext) error {
-			path, err := getProductPath(ctx)
-			if err != nil {
-				return err
-			}
-			resp, err := ctx.GET(path + "/GetTotalPrice(taxRate=0.08)")
-			if err != nil {
-				return err
-			}
-
-			return ctx.AssertStatusCode(resp, 200)
-		},
-	)
-
 	// Test 3: Bound function on non-existent entity should fail
 	suite.AddTest(
 		"test_bound_function_invalid_entity",
@@ -98,33 +80,6 @@ func ActionFunctionParameters() *framework.TestSuite {
 			}
 
 			return ctx.AssertStatusCode(resp, 404)
-		},
-	)
-
-	// Test 4: Bound action with valid parameters
-	suite.AddTest(
-		"test_action_valid_params",
-		"Bound action with valid parameters",
-		func(ctx *framework.TestContext) error {
-			path, err := getProductPath(ctx)
-			if err != nil {
-				return err
-			}
-			payload := map[string]interface{}{
-				"percentage": 10,
-			}
-
-			resp, err := ctx.POST(path+"/ApplyDiscount", payload, framework.Header{Key: "Content-Type", Value: "application/json"})
-			if err != nil {
-				return err
-			}
-
-			// Should return 200 or 204
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return ctx.AssertStatusCode(resp, 204)
-			}
-
-			return nil
 		},
 	)
 

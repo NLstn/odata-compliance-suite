@@ -3,6 +3,7 @@ package v4_0
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 
 	"github.com/nlstn/odata-compliance-suite/framework"
 )
@@ -17,81 +18,6 @@ func CreateEntity() *framework.TestSuite {
 
 	// Track created IDs for cleanup
 	var createdIDs []string
-
-	// Test 1: POST should return 201 Created
-	suite.AddTest(
-		"test_post_returns_201",
-		"POST entity returns 201 Created",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildProductPayload(ctx, "ComplianceTestProduct1", 99.99)
-			if err != nil {
-				return err
-			}
-
-			resp, err := ctx.POST("/Products", payload)
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode != 201 {
-				return fmt.Errorf("expected status 201, got %d", resp.StatusCode)
-			}
-
-			var result map[string]interface{}
-			if err := json.Unmarshal(resp.Body, &result); err != nil {
-				return fmt.Errorf("failed to parse JSON: %w", err)
-			}
-
-			if id, ok := result["ID"]; ok {
-				parsedID, err := parseEntityID(id)
-				if err != nil {
-					return err
-				}
-				createdIDs = append(createdIDs, parsedID)
-			}
-
-			return nil
-		},
-	)
-
-	// Test 2: Location header should be present in 201 response
-	suite.AddTest(
-		"test_location_header",
-		"Location header present in 201 response",
-		func(ctx *framework.TestContext) error {
-			payload, err := buildProductPayload(ctx, "ComplianceTestProduct2", 199.99)
-			if err != nil {
-				return err
-			}
-
-			resp, err := ctx.POST("/Products", payload)
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode != 201 {
-				return fmt.Errorf("expected status 201, got %d", resp.StatusCode)
-			}
-
-			location := resp.Headers.Get("Location")
-			if location == "" {
-				return fmt.Errorf("Location header missing")
-			}
-
-			var result map[string]interface{}
-			if err := json.Unmarshal(resp.Body, &result); err == nil {
-				if id, ok := result["ID"]; ok {
-					parsedID, err := parseEntityID(id)
-					if err != nil {
-						return err
-					}
-					createdIDs = append(createdIDs, parsedID)
-				}
-			}
-
-			return nil
-		},
-	)
 
 	// Test 3: Created entity should be returned in response body
 	suite.AddTest(
@@ -126,14 +52,38 @@ func CreateEntity() *framework.TestSuite {
 				return fmt.Errorf("response missing or incorrect 'Name' field")
 			}
 
-			if id, ok := result["ID"]; ok {
-				parsedID, err := parseEntityID(id)
-				if err != nil {
-					return err
-				}
-				createdIDs = append(createdIDs, parsedID)
+			id, err := parseEntityID(result["ID"])
+			if err != nil {
+				return err
 			}
-
+			createdIDs = append(createdIDs, id)
+			location := resp.Headers.Get("Location")
+			base, err := url.Parse(ctx.ServerURL() + "/")
+			if err != nil {
+				return err
+			}
+			relative, err := url.Parse(location)
+			if err != nil || location == "" {
+				return fmt.Errorf("invalid create Location %q", location)
+			}
+			resolved := base.ResolveReference(relative)
+			if resolved.Scheme != base.Scheme || resolved.Host != base.Host {
+				return fmt.Errorf("create Location is outside the reference service")
+			}
+			read, err := ctx.GETNextLink(resolved.String())
+			if err != nil {
+				return err
+			}
+			if err = ctx.AssertStatusCode(read, 200); err != nil {
+				return err
+			}
+			var persisted map[string]interface{}
+			if err = ctx.GetJSON(read, &persisted); err != nil {
+				return err
+			}
+			if persisted["ID"] != result["ID"] || persisted["Name"] != result["Name"] || persisted["Price"] != 299.99 || result["Price"] != 299.99 {
+				return fmt.Errorf("created representation, Location, and persisted values differ")
+			}
 			return nil
 		},
 	)

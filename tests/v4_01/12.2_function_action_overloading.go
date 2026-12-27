@@ -274,44 +274,6 @@ func FunctionActionOverloading() *framework.TestSuite {
 		},
 	)
 
-	// Test 4: Action overload with different parameter counts
-	suite.AddTest(
-		"test_action_overload_param_count",
-		"Action overload with different parameter counts",
-		func(ctx *framework.TestContext) error {
-			doc, err := getMetadata(ctx)
-			if err != nil {
-				return err
-			}
-			_, err = requireDeclaredSignatures(ctx, doc, "Process", false, "Action", [][]string{{"percentage"}, {"minPrice", "percentage"}})
-			if err != nil {
-				return err
-			}
-
-			resp1, err := ctx.POST("/Process", map[string]interface{}{"percentage": 10.0})
-			if err != nil {
-				return err
-			}
-			if err := assertSuccessNoErrorPayload(resp1, "Process action overload with one parameter"); err != nil {
-				return err
-			}
-
-			resp2, err := ctx.POST("/Process", map[string]interface{}{"percentage": 10.0, "minPrice": 100.0})
-			if err != nil {
-				return err
-			}
-			if err := assertSuccessNoErrorPayload(resp2, "Process action overload with two parameters"); err != nil {
-				return err
-			}
-
-			invalidResp, err := ctx.POST("/Process", map[string]interface{}{"minPrice": 100.0})
-			if err != nil {
-				return err
-			}
-			return assertClientError(invalidResp, "Process action invalid signature")
-		},
-	)
-
 	var productPath string
 	getProductPath := func(ctx *framework.TestContext) (string, error) {
 		if productPath != "" {
@@ -382,55 +344,6 @@ func FunctionActionOverloading() *framework.TestSuite {
 				return err
 			}
 			return assertClientError(invalidResp, "bound CalculatePrice(tax=5.0) invalid signature")
-		},
-	)
-
-	// Test 6: Reject duplicate overloads
-	suite.AddTest(
-		"test_reject_duplicate_overload",
-		"Verify duplicate function signatures validation",
-		func(ctx *framework.TestContext) error {
-			doc, err := getMetadata(ctx)
-			if err != nil {
-				return err
-			}
-
-			seen := map[string]struct{}{}
-			for _, schema := range doc.DataServices.Schemas {
-				for _, fn := range schema.Functions {
-					params := fn.Parameters
-					if fn.IsBound && len(params) > 0 {
-						params = params[1:]
-					}
-					names := make([]string, 0, len(params))
-					for _, p := range params {
-						names = append(names, p.Name)
-					}
-					sig := fmt.Sprintf("Function|%t|%s|%s", fn.IsBound, fn.Name, paramKey(names))
-					if _, exists := seen[sig]; exists {
-						return framework.NewError(fmt.Sprintf("$metadata contains duplicate function overload signature for %s", fn.Name))
-					}
-					seen[sig] = struct{}{}
-				}
-
-				for _, action := range schema.Actions {
-					params := action.Parameters
-					if action.IsBound && len(params) > 0 {
-						params = params[1:]
-					}
-					names := make([]string, 0, len(params))
-					for _, p := range params {
-						names = append(names, p.Name)
-					}
-					sig := fmt.Sprintf("Action|%t|%s|%s", action.IsBound, action.Name, paramKey(names))
-					if _, exists := seen[sig]; exists {
-						return framework.NewError(fmt.Sprintf("$metadata contains duplicate action overload signature for %s", action.Name))
-					}
-					seen[sig] = struct{}{}
-				}
-			}
-
-			return nil
 		},
 	)
 

@@ -17,6 +17,21 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.0 tests
 	if selectedVersion == "all" || selectedVersion == "4.0" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.7_multipart_contract_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.MultipartBatchContractTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752313")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Batch"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.5_operation_invocation_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.OperationInvocationContractTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752307")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Operations"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.7_batch_action_contract_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.BatchActionContractTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc453752313")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Batch"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.6_async_contract_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.AsyncContractTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Asynchronous_Requests")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Async"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_mutation_preconditions_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.MutationPreconditionTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374645")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Concurrency"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.5.1_filter_operand_identity_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
 			return framework.FilterOperandTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374625")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
@@ -718,11 +733,6 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 			Suite:   v4_0.Operations,
 		})
 		testSuites = append(testSuites, TestSuiteInfo{
-			Name:    "13.1_asynchronous_processing",
-			Version: "4.0",
-			Suite:   v4_0.AsynchronousProcessing,
-		})
-		testSuites = append(testSuites, TestSuiteInfo{
 			Name:    "14.1_vocabulary_annotations",
 			Version: "4.0",
 			Suite:   v4_0.VocabularyAnnotations,
@@ -842,6 +852,51 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 
 	// Register v4.01 tests
 	if selectedVersion == "all" || selectedVersion == "4.01" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_date_functions_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.FilterDateFunctions(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_DateandTimeFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_year_function", "test_month_function", "test_day_function", "test_hour_function", "test_minute_function", "test_second_function", "test_fractionalseconds_function", "test_date_function", "test_time_function", "test_totaloffsetminutes_function", "test_now_function", "test_mindatetime_function", "test_maxdatetime_function", "test_totalseconds_function", "test_combined_date_functions")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_arithmetic_functions_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.FilterArithmeticFunctions(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_ArithmeticFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_div_operator", "test_mod_operator", "test_ceiling_function", "test_floor_function", "test_round_function", "test_combined_arithmetic")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_string_functions_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.FilterStringFunctions(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_StringandCollectionFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_substring_function")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_numeric_type_functions_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.FilterTypeFunctions(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_TypeFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_isof_primitive_type", "test_cast_to_numeric", "test_cast_to_string")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.7_multipart_contract_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.MultipartBatchContractTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_BatchRequests")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Batch"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.5_operation_invocation_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.OperationInvocationContractTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_Operations")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Operations"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.7_batch_action_contract_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.BatchActionContractTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_BatchRequests")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Batch"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.6_async_contract_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.AsyncContractTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_AsynchronousRequests")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Async"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_create_entity_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.CreateEntity(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_CreateanEntity", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products")}, "test_entity_in_response", "test_post_missing_required_field", "test_post_wrong_type_rejected", "test_post_client_supplied_key_ignored")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_update_entity_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.UpdateEntity(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_UpdateanEntity", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products"), framework.Require(framework.CapUpdate, "Products")}, "test_patch_update", "test_patch_conflicting_key_rejected", "test_put_conflicting_key_ignored", "test_put_response_body_validation")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_delete_entity_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.DeleteEntity(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_DeleteanEntity", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products"), framework.Require(framework.CapDelete, "Products")}, "test_delete_success")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_deep_insert_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.DeepInsert(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#_Toc477876680", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products"), framework.Require(framework.CapExpand, "Products"), framework.Require(framework.CapFilter, "Products")}, "test_deep_insert_creates_related_entities", "test_deep_insert_invalid_nested_is_atomic")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_null_mutation_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.NullValueHandling(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_UpdateanEntity", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products"), framework.Require(framework.CapUpdate, "Products")}, "test_patch_to_null", "test_patch_omit_is_noop", "test_put_omitted_nullable_resets_to_null")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_conditional_write_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.ConditionalRequests(), "4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_UseofETagsforAvoidingUpdateConflicts", []framework.RequiredCapability{framework.Require(framework.CapUpdate, "Products"), framework.Require(framework.CapDelete, "Products")}, "test_if_match_non_matching", "test_if_match_delete_matching", "test_if_match_delete_non_matching", "test_if_match_stale_etag_412")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Concurrency"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_mutation_preconditions_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.MutationPreconditionTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_UseofETagsforAvoidingUpdateConflicts")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Concurrency"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.6.1_filter_operand_identity_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.FilterOperandTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptionfilter")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
@@ -978,11 +1033,6 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 			Suite:   v4_01.PreferenceWait,
 		})
 		testSuites = append(testSuites, TestSuiteInfo{
-			Name:    "8.3.1_header_async_result",
-			Version: "4.01",
-			Suite:   v4_01.HeaderAsyncResult,
-		})
-		testSuites = append(testSuites, TestSuiteInfo{
 			Name:    "11.2.5.1_filter_in_operator",
 			Version: "4.01",
 			Suite:   v4_01.InOperator,
@@ -1055,6 +1105,51 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 	}
 
 	if selectedVersion == "all" || selectedVersion == "4.02" {
+		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_date_functions_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.FilterDateFunctions(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part2-url-conventions/odata-v4.02-cs01-part2-url-conventions.html#DateandTimeFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_year_function", "test_month_function", "test_day_function", "test_hour_function", "test_minute_function", "test_second_function", "test_fractionalseconds_function", "test_date_function", "test_time_function", "test_totaloffsetminutes_function", "test_now_function", "test_mindatetime_function", "test_maxdatetime_function", "test_totalseconds_function", "test_combined_date_functions")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_arithmetic_functions_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.FilterArithmeticFunctions(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part2-url-conventions/odata-v4.02-cs01-part2-url-conventions.html#ArithmeticFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_div_operator", "test_mod_operator", "test_ceiling_function", "test_floor_function", "test_round_function", "test_combined_arithmetic")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_string_functions_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.FilterStringFunctions(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part2-url-conventions/odata-v4.02-cs01-part2-url-conventions.html#StringandCollectionFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_substring_function")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "5.1.1_numeric_type_functions_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.FilterTypeFunctions(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part2-url-conventions/odata-v4.02-cs01-part2-url-conventions.html#TypeFunctions", []framework.RequiredCapability{framework.Require(framework.CapFilter, "Products")}, "test_isof_primitive_type", "test_cast_to_numeric", "test_cast_to_string")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.7_multipart_contract_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.MultipartBatchContractTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#BatchRequests")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Batch"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.5_operation_invocation_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.OperationInvocationContractTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#Operations")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Operations"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.7_batch_action_contract_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.BatchActionContractTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#BatchRequests")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Batch"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.6_async_contract_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.AsyncContractTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#AsynchronousRequests")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Async"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_create_entity_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.CreateEntity(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#CreateanEntity", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products")}, "test_entity_in_response", "test_post_missing_required_field", "test_post_wrong_type_rejected", "test_post_client_supplied_key_ignored")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_update_entity_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.UpdateEntity(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#UpdateanEntity", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products"), framework.Require(framework.CapUpdate, "Products")}, "test_patch_update", "test_patch_conflicting_key_rejected", "test_put_conflicting_key_ignored", "test_put_response_body_validation")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_delete_entity_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.DeleteEntity(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#DeleteanEntity", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products"), framework.Require(framework.CapDelete, "Products")}, "test_delete_success")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_deep_insert_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.DeepInsert(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#CreateRelatedEntitiesWhenCreatinganEntity", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products"), framework.Require(framework.CapExpand, "Products"), framework.Require(framework.CapFilter, "Products")}, "test_deep_insert_creates_related_entities", "test_deep_insert_invalid_nested_is_atomic")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_null_mutation_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.NullValueHandling(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#UpdateanEntity", []framework.RequiredCapability{framework.Require(framework.CapInsert, "Products"), framework.Require(framework.CapUpdate, "Products")}, "test_patch_to_null", "test_patch_omit_is_noop", "test_put_omitted_nullable_resets_to_null")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Data Modification"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_conditional_write_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return selectEditionCases(v4_0.ConditionalRequests(), "4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#UseofETagsforAvoidingUpdateConflicts", []framework.RequiredCapability{framework.Require(framework.CapUpdate, "Products"), framework.Require(framework.CapDelete, "Products")}, "test_if_match_non_matching", "test_if_match_delete_matching", "test_if_match_delete_non_matching", "test_if_match_stale_etag_412")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Concurrency"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.4_mutation_preconditions_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.MutationPreconditionTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#UseofETagsforAvoidingUpdateConflicts")
+		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Concurrency"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.6.1_filter_operand_identity_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.FilterOperandTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#SystemQueryOptionfilter")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
@@ -1173,4 +1268,28 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 	}
 
 	return testSuites
+}
+
+// selectEditionCases reuses edition-independent requests and substantive
+// oracles rather than duplicating their implementation in another package.
+func selectEditionCases(suite *framework.TestSuite, version, spec string, required []framework.RequiredCapability, ids ...string) *framework.TestSuite {
+	wanted := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		wanted[id] = true
+	}
+	selected := make([]framework.Test, 0, len(ids))
+	for _, test := range suite.Tests {
+		if wanted[test.Name] {
+			selected = append(selected, test)
+			delete(wanted, test.Name)
+		}
+	}
+	if len(wanted) != 0 {
+		panic("unknown case in edition-specific suite")
+	}
+	suite.Tests = selected
+	suite.Name += " (" + version + ")"
+	suite.SpecURL = spec
+	suite.RequiredCapabilities = required
+	return suite
 }

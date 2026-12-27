@@ -199,7 +199,6 @@ func main() {
 		// --- conditional requests (ETags; all mutations are PATCH) ---
 		"11.5.1_conditional_requests": {framework.Require(framework.CapUpdate, "Products")},
 		// --- asynchronous processing (POST /Products as setup) ---
-		"13.1_asynchronous_processing": {framework.Require(framework.CapInsert, "Products")},
 	}
 
 	// conformanceTags maps a suite name to its coverage band and feature area.
@@ -274,7 +273,6 @@ func main() {
 		"8.2.8.10_preference_wait":                      {framework.LevelAdvanced, "HTTP Protocol"},
 		"8.2.9_header_maxversion":                       {framework.LevelMinimal, "HTTP Protocol"},
 		"8.3_error_responses":                           {framework.LevelMinimal, "HTTP Protocol"},
-		"8.3.1_header_async_result":                     {framework.LevelAdvanced, "HTTP Protocol"},
 		"8.4_error_response_consistency":                {framework.LevelMinimal, "HTTP Protocol"},
 		"11.2.17_case_sensitivity":                      {framework.LevelMinimal, "HTTP Protocol"},
 		"11.2.17_case_insensitive_system_query_options": {framework.LevelMinimal, "HTTP Protocol"},
@@ -374,7 +372,6 @@ func main() {
 		"11.5.1_conditional_requests": {framework.LevelAdvanced, "Concurrency"},
 		// --- Async ---
 		"11.4.10_asynchronous_requests": {framework.LevelAdvanced, "Async"},
-		"13.1_asynchronous_processing":  {framework.LevelAdvanced, "Async"},
 		// --- Annotations ---
 		"11.6_annotations":            {framework.LevelAdvanced, "Annotations"},
 		"14.1_vocabulary_annotations": {framework.LevelAdvanced, "Annotations"},
