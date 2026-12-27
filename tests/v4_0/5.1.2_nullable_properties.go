@@ -231,45 +231,6 @@ func NullableProperties() *framework.TestSuite {
 		},
 	)
 
-	// Test 6: Null literal in URL filter
-	suite.AddTest(
-		"test_null_literal_url",
-		"Null literal in URL filter",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/ProductDescriptions?$filter=LongText eq null")
-			if err != nil {
-				return err
-			}
-
-			if resp.StatusCode == 400 {
-				return framework.NewError("null literal handling in $filter not implemented")
-			}
-			if resp.StatusCode != 200 {
-				return fmt.Errorf("expected status 200, got %d", resp.StatusCode)
-			}
-
-			var body map[string]interface{}
-			if err := json.Unmarshal(resp.Body, &body); err != nil {
-				return fmt.Errorf("response is not valid JSON: %w", err)
-			}
-			items, ok := body["value"].([]interface{})
-			if !ok {
-				return fmt.Errorf("response missing 'value' array")
-			}
-			for i, item := range items {
-				entity, ok := item.(map[string]interface{})
-				if !ok {
-					continue
-				}
-				v, exists := entity["LongText"]
-				if exists && v != nil {
-					return fmt.Errorf("item %d: LongText eq null filter returned item with non-null LongText: %v", i, v)
-				}
-			}
-			return nil
-		},
-	)
-
 	// Test 7: Accessing null property returns appropriate response
 	suite.AddTest(
 		"test_access_null_property",

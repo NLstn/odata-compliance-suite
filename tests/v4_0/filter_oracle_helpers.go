@@ -50,8 +50,8 @@ func fetchAllProducts(ctx *framework.TestContext) ([]map[string]interface{}, err
 // soundness (every returned row satisfies the predicate) and completeness (no
 // satisfying row is missing) — far stronger than asserting only HTTP 200.
 //
-// want() must return false for rows where the relevant property is null, mirroring
-// OData three-valued logic (a comparison involving null is excluded from results).
+// want() must apply the individual OData operator rules to nullable values.
+// Null is equal only to itself; Boolean operators propagate unknown as specified.
 func assertProductFilter(ctx *framework.TestContext, expr string, want func(map[string]interface{}) bool) error {
 	all, err := fetchAllProducts(ctx)
 	if err != nil {

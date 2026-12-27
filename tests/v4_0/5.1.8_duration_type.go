@@ -136,10 +136,13 @@ func DurationType() *framework.TestSuite {
 
 	suite.AddTest(
 		"test_duration_inequality",
-		"Duration ne P0D returns entities where ShippingTime is not zero",
+		"Duration ne P0D returns entities where ShippingTime is null or nonzero",
 		func(ctx *framework.TestContext) error {
 			return assertProductFilter(ctx, "ShippingTime ne duration'P0D'", func(p map[string]interface{}) bool {
 				secs, ok := productDurationSeconds(p, "ShippingTime")
+				if p["ShippingTime"] == nil {
+					return true
+				}
 				return ok && secs != 0
 			})
 		},
