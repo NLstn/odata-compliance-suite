@@ -25,6 +25,7 @@ func NestedExpandOptions() *framework.TestSuite {
 	framework.AddExpandPathTests(suite, "4.01")
 	framework.AddExpandCountOnlyTests(suite, "4.01")
 	framework.AddExpandSearchTests(suite, "4.01")
+	framework.AddExpandLevelsTests(suite, "4.01")
 
 	suite.AddTest(
 		"test_expand_with_filter_select_and_orderby",
@@ -258,40 +259,6 @@ func NestedExpandOptions() *framework.TestSuite {
 			}
 
 			return nil
-		},
-	)
-
-	suite.AddTest(
-		"test_expand_with_levels_integer",
-		"Expand with $levels=2 returns expanded results",
-		func(ctx *framework.TestContext) error {
-			expand := url.QueryEscape("Descriptions($levels=2)")
-			resp, err := ctx.GET("/Products?$top=1&$expand=" + expand)
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			return ctx.AssertBodyContains(resp, "Descriptions")
-		},
-	)
-
-	suite.AddTest(
-		"test_expand_with_count_and_levels",
-		"Expand with both $count=true and $levels=2 returns annotations",
-		func(ctx *framework.TestContext) error {
-			expand := url.QueryEscape("Descriptions($count=true;$levels=2)")
-			resp, err := ctx.GET("/Products?$top=1&$expand=" + expand)
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			return ctx.AssertBodyContains(resp, "Descriptions@odata.count")
 		},
 	)
 

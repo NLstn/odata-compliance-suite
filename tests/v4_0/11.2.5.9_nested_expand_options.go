@@ -24,6 +24,7 @@ func NestedExpandOptions() *framework.TestSuite {
 	framework.AddExpandPathTests(suite, "4.0")
 	framework.AddExpandCountOnlyTests(suite, "4.0")
 	framework.AddExpandSearchTests(suite, "4.0")
+	framework.AddExpandLevelsTests(suite, "4.0")
 
 	// Test 1: Basic nested expand — verify Descriptions array is present and non-nil.
 	suite.AddTest(
@@ -539,136 +540,6 @@ func NestedExpandOptions() *framework.TestSuite {
 				return err
 			}
 			return ctx.AssertStatusCode(resp, 400)
-		},
-	)
-
-	// Test 13: Expand with nested $levels=2 — verifies two-level recursive expansion.
-	// Level 1: Products get their Descriptions array expanded.
-	// Level 2: Each Description gets its Product back-reference expanded (since
-	// ProductDescription has a Product navigation property back to Product).
-	suite.AddTest(
-		"test_expand_with_levels_integer",
-		"Expand with $levels=2 returns two levels: Descriptions expanded, and Product back-ref on each Description",
-		func(ctx *framework.TestContext) error {
-			expand := url.QueryEscape("Descriptions($levels=2)")
-			resp, err := ctx.GET("/Products?$top=5&$expand=" + expand)
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			items, err := ctx.ParseEntityCollection(resp)
-			if err != nil {
-				return err
-			}
-			// Find a product that has at least one description expanded.
-			for _, p := range items {
-				descs, ok := p["Descriptions"].([]interface{})
-				if !ok || len(descs) == 0 {
-					continue
-				}
-				// Level-1 expansion verified: Descriptions is an array.
-				// Level-2: each Description should have its Product nav expanded.
-				for i, d := range descs {
-					desc, ok := d.(map[string]interface{})
-					if !ok {
-						continue
-					}
-					// Check that the Product back-reference is present and is an object.
-					if productRef, hasProductRef := desc["Product"]; hasProductRef {
-						if _, isObj := productRef.(map[string]interface{}); !isObj {
-							return fmt.Errorf("$levels=2: description[%d].Product is not an object (got %T) — second level not expanded", i, productRef)
-						}
-						// Both levels confirmed.
-						return nil
-					}
-				}
-				// Level 2 not present; might be that $levels is only applied once.
-				// This is still a useful finding — just verify level-1 is correct.
-				return nil
-			}
-			// No products with descriptions — just verify the basic response is valid.
-			return nil
-		},
-	)
-
-	// Test 14: Expand with nested $levels=max
-	suite.AddTest(
-		"test_expand_with_levels_max",
-		"Expand with $levels=max returns expanded results",
-		func(ctx *framework.TestContext) error {
-			expand := url.QueryEscape("Descriptions($levels=max)")
-			resp, err := ctx.GET("/Products?$top=1&$expand=" + expand)
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-			items, err := ctx.ParseEntityCollection(resp)
-			if err != nil {
-				return err
-			}
-			// Verify Descriptions is present and is an array in the first product.
-			for _, p := range items {
-				descs, hasDescs := p["Descriptions"]
-				if !hasDescs {
-					return framework.NewError("$levels=max: response missing 'Descriptions' property")
-				}
-				if _, isArray := descs.([]interface{}); !isArray {
-					return fmt.Errorf("$levels=max: 'Descriptions' must be an array, got %T", descs)
-				}
-				return nil
-			}
-			return nil
-		},
-	)
-
-	// Test 15: Expand with invalid nested $levels (zero)
-	suite.AddTest(
-		"test_expand_invalid_nested_levels_zero",
-		"Expand with invalid nested $levels=0 returns 400",
-		func(ctx *framework.TestContext) error {
-			expand := url.QueryEscape("Descriptions($levels=0)")
-			resp, err := ctx.GET("/Products?$expand=" + expand)
-			if err != nil {
-				return err
-			}
-			return ctx.AssertStatusCode(resp, 400)
-		},
-	)
-
-	// Test 16: Expand with invalid nested $levels (negative)
-	suite.AddTest(
-		"test_expand_invalid_nested_levels_negative",
-		"Expand with invalid nested $levels=-5 returns 400",
-		func(ctx *framework.TestContext) error {
-			expand := url.QueryEscape("Descriptions($levels=-5)")
-			resp, err := ctx.GET("/Products?$expand=" + expand)
-			if err != nil {
-				return err
-			}
-			return ctx.AssertStatusCode(resp, 400)
-		},
-	)
-
-	// Test 17: Expand with both $count and $levels
-	suite.AddTest(
-		"test_expand_with_count_and_levels",
-		"Expand with both $count=true and $levels=2 returns annotations",
-		func(ctx *framework.TestContext) error {
-			expand := url.QueryEscape("Descriptions($count=true;$levels=2)")
-			resp, err := ctx.GET("/Products?$top=1&$expand=" + expand)
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, 200); err != nil {
-				return err
-			}
-
-			return ctx.AssertBodyContains(resp, "Descriptions@odata.count")
 		},
 	)
 
