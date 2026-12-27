@@ -20,6 +20,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.5.1_filter_operand_identity_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
 			return framework.FilterOperandTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374625")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.5.1_filter_null_comparison_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.FilterNullComparisonTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374625")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_stream_property_requests_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
 			return framework.StreamPropertyRequestTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752350")
 		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Named Stream Properties"})
@@ -840,6 +843,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.6.1_filter_operand_identity_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.FilterOperandTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptionfilter")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.6.1_filter_null_comparison_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.FilterNullComparisonTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptionfilter")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_stream_property_requests_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.StreamPropertyRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_AddressingaPropertyValue")
 		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Named Stream Properties"})
@@ -1037,6 +1043,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 	if selectedVersion == "all" || selectedVersion == "4.02" {
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.6.1_filter_operand_identity_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.FilterOperandTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#SystemQueryOptionfilter")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2.6.1_filter_null_comparison_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.FilterNullComparisonTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#SystemQueryOptionfilter")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Filtering"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_stream_property_requests_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.StreamPropertyRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part2-url-conventions/odata-v4.02-cs01-part2-url-conventions.html#AddressingaRawValue")

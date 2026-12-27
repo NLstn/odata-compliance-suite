@@ -265,32 +265,6 @@ func InOperator() *framework.TestSuite {
 	)
 
 	suite.AddTest(
-		"test_filter_in_null_member",
-		"Null members in an in-list match null property values",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products?$filter=Description in (null)")
-			if err != nil {
-				return err
-			}
-			if err := ctx.AssertStatusCode(resp, http.StatusOK); err != nil {
-				return err
-			}
-
-			entities, err := decodeCollectionAllowEmpty(resp)
-			if err != nil {
-				return err
-			}
-			for i, entity := range entities {
-				if value, ok := entity["Description"]; ok && value != nil {
-					return framework.NewError(fmt.Sprintf("entity %d has non-null Description=%v", i, value))
-				}
-			}
-
-			return nil
-		},
-	)
-
-	suite.AddTest(
 		"test_filter_in_version_negotiation_4_01_vs_4_0",
 		"in-operator is accepted regardless of whether OData-MaxVersion is 4.01 or 4.0",
 		func(ctx *framework.TestContext) error {

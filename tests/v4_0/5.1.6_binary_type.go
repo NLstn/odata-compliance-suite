@@ -75,7 +75,7 @@ func BinaryType() *framework.TestSuite {
 			return assertProductFilter(ctx, "Data ne binary'AQID'", func(p map[string]interface{}) bool {
 				d, ok := p["Data"]
 				if !ok || d == nil {
-					return false // null values excluded by OData three-valued logic
+					return true // null is unequal to every non-null binary value
 				}
 				return productString(p, "Data") != "AQID"
 			})
