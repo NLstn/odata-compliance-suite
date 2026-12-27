@@ -114,6 +114,7 @@ func Expand() *framework.TestSuite {
 	framework.AddExpandPathTests(suite, "4.02")
 	framework.AddExpandCountOnlyTests(suite, "4.02")
 	framework.AddExpandSearchTests(suite, "4.02")
+	framework.AddExpandLevelsTests(suite, "4.02")
 
 	suite.AddTest("test_empty_expand", "An empty $expand is valid and contains no expanded navigation properties", func(ctx *framework.TestContext) error {
 		path := "/Products?$filter=Name%20eq%20'Laptop'"
