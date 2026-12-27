@@ -19,6 +19,7 @@ func NestedExpandOptions() *framework.TestSuite {
 	suite.AddTest("test_expanded_top_with_parent_select", "Expanded $top applies per parent with or without projection", func(ctx *framework.TestContext) error {
 		return framework.CheckExpandedTopWithSelect(ctx, "4.0")
 	})
+	framework.AddExpandedClientLimitTests(suite, "4.0")
 
 	// Test 1: Basic nested expand — verify Descriptions array is present and non-nil.
 	suite.AddTest(

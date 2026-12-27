@@ -109,6 +109,7 @@ func Expand() *framework.TestSuite {
 	suite.AddTest("test_expanded_top_with_parent_select", "Expanded $top applies per parent with or without projection", func(ctx *framework.TestContext) error {
 		return framework.CheckExpandedTopWithSelect(ctx, "4.02")
 	})
+	framework.AddExpandedClientLimitTests(suite, "4.02")
 
 	suite.AddTest("test_empty_expand", "An empty $expand is valid and contains no expanded navigation properties", func(ctx *framework.TestContext) error {
 		path := "/Products?$filter=Name%20eq%20'Laptop'"
