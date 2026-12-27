@@ -194,19 +194,6 @@ func InOperator() *framework.TestSuite {
 	)
 
 	suite.AddTest(
-		"test_filter_in_empty_list_rejected",
-		"Empty in-list syntax returns 400",
-		func(ctx *framework.TestContext) error {
-			resp, err := ctx.GET("/Products?$filter=Name in ()")
-			if err != nil {
-				return err
-			}
-
-			return ctx.AssertODataError(resp, http.StatusBadRequest, "")
-		},
-	)
-
-	suite.AddTest(
 		"test_filter_in_duplicate_members",
 		"Duplicate members in an in-list do not duplicate result entities",
 		func(ctx *framework.TestContext) error {

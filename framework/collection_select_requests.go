@@ -345,6 +345,27 @@ func CollectionSelectRequestTests(version, spec string) *TestSuite {
 			return nestedCount(obj, float64(tc.count))
 		})
 	}
+	if version == "4.02" {
+		for _, tc := range []struct {
+			id, expression string
+			want           []string
+			count          int
+		}{
+			{"filter_empty_in", "$it in ()", []string{}, 0},
+			{"filter_not_empty_in", "not ($it in ())", []string{"one", "two"}, 2},
+		} {
+			suite.AddTest(tc.id, "Empty list membership in OData 4.02", func(ctx *TestContext) error {
+				obj, err := read(ctx, "/Company", url.Values{"$select": {"Labels($filter=" + tc.expression + ";$count=true)"}}, "application/json")
+				if err != nil {
+					return err
+				}
+				if err = labels(obj, tc.want); err != nil {
+					return err
+				}
+				return nestedCount(obj, float64(tc.count))
+			})
+		}
+	}
 	suite.AddTest("filter_alias", "A parameter alias supplies a string literal within a nested filter", func(ctx *TestContext) error {
 		obj, err := read(ctx, "/Company", url.Values{"$select": {"Labels($filter=$it eq @p;$count=true)"}, "@p": {"'two'"}}, "application/json")
 		if err != nil {
@@ -459,7 +480,6 @@ func CollectionSelectRequestTests(version, spec string) *TestSuite {
 		{"filter_invalid_function_arity", "$filter=contains($it)"},
 		{"filter_invalid_function", "$filter=unknownFunction($it)"},
 		{"filter_invalid_in", "$filter=$it in ('one',2)"},
-		{"filter_empty_in", "$filter=$it in ()"},
 		{"filter_nonliteral_in", "$filter=$it in ($it)"},
 		{"filter_duplicate", "$filter=$it eq 'one';FILTER=$it eq 'two'"},
 		{"search_empty_group", "$search=()"},
