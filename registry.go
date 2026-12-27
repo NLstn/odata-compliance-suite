@@ -20,6 +20,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_stream_property_requests_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
 			return framework.StreamPropertyRequestTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752350")
 		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Named Stream Properties"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_nullable_complex_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
+			return framework.NullableComplexRequestTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part1-protocol/odata-v4.0-errata03-os-part1-protocol-complete.html#_Toc445374620")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_select_collection_4_0", Version: "4.0", Suite: func() *framework.TestSuite {
 			return framework.CollectionSelectRequestTests("4.0", "https://docs.oasis-open.org/odata/odata/v4.0/errata03/os/complete/part2-url-conventions/odata-v4.0-errata03-os-part2-url-conventions-complete.html#_Toc453752360")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
@@ -831,6 +834,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_complex_compute_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.ComplexComputeRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptionselect")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_nullable_complex_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
+			return framework.NullableComplexRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part1-protocol/odata-v4.01-os-part1-protocol.html#sec_SystemQueryOptionselect")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_select_collection_4_01", Version: "4.01", Suite: func() *framework.TestSuite {
 			return framework.CollectionSelectRequestTests("4.01", "https://docs.oasis-open.org/odata/odata/v4.01/os/part2-url-conventions/odata-v4.01-os-part2-url-conventions.html#sec_SystemQueryOptionselect")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
@@ -1010,6 +1016,9 @@ func registeredTestSuites(selectedVersion string) []TestSuiteInfo {
 		}, ConformanceLevel: framework.LevelAdvanced, Feature: "Named Stream Properties"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_complex_compute_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.ComplexComputeRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#SelectOptions")
+		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
+		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_nullable_complex_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
+			return framework.NullableComplexRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part1-protocol/odata-v4.02-cs01-part1-protocol.html#SystemQueryOptionselect")
 		}, ConformanceLevel: framework.LevelIntermediate, Feature: "Selection"})
 		testSuites = append(testSuites, TestSuiteInfo{Name: "11.2_select_collection_4_02", Version: "4.02", Suite: func() *framework.TestSuite {
 			return framework.CollectionSelectRequestTests("4.02", "https://docs.oasis-open.org/odata/odata/v4.02/cs01/part2-url-conventions/odata-v4.02-cs01-part2-url-conventions.html#SelectOptions")
